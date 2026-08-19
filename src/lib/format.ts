@@ -1,8 +1,10 @@
 /** Currency formatting used for every figure in the app. */
 export function money(v: number): string {
+  // Guard against negative zero, which formats as "-$0.00".
+  const n = Object.is(v, -0) || Math.abs(v) < 0.005 ? 0 : v
   return (
     '$' +
-    v.toLocaleString('en-US', {
+    n.toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })

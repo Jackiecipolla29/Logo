@@ -1,7 +1,9 @@
 import { Callout } from '../../components/Callout'
 import { Card } from '../../components/Card'
 import { DataTable } from '../../components/DataTable'
+import styles from './PriceSheetPage.module.css'
 import { PageHeader } from '../../components/PageHeader'
+import { CostBasisCard } from './CostBasisCard'
 
 const COLUMNS = ['Pricing Model', 'Rate', 'Item', 'Monthly', 'Notes']
 
@@ -39,8 +41,12 @@ const ROWS: string[][] = [
 export function PriceSheetPage() {
   return (
     <section data-print="page">
-      <PageHeader title="Price Sheet" subtitle="Quick pricing reference." />
-      <Card>
+      <PageHeader
+        title="Price Sheet"
+        subtitle="Quick pricing reference, and the cost basis every quote prices off."
+      />
+      <CostBasisCard />
+      <Card className={styles.sheet}>
         <DataTable columns={COLUMNS} rows={ROWS} caption="USCS pricing models" />
         <Callout>
           Merchant-side benchmark: the average Visa/Mastercard swipe fee reached

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Button'
 import { PageHeader } from '../../components/PageHeader'
 import { useProposal } from '../../state/ProposalContext'
@@ -10,7 +11,8 @@ import { StatementSection } from './StatementSection'
 import styles from './ProposalPage.module.css'
 
 export function ProposalPage() {
-  const { saveDraft, contact } = useProposal()
+  const { saveDraft, totals } = useProposal()
+  const navigate = useNavigate()
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const timerRef = useRef<number | null>(null)
 
@@ -29,12 +31,7 @@ export function ProposalPage() {
     timerRef.current = window.setTimeout(() => setSavedAt(null), 4000)
   }
 
-  const handlePrint = () => {
-    document.title = contact.companyName.trim()
-      ? `USCS Cost Proposal — ${contact.companyName.trim()}`
-      : 'USCS Cost Proposal'
-    window.print()
-  }
+  const openSummary = () => navigate('/summary')
 
   return (
     <section data-print="page">
@@ -68,8 +65,8 @@ export function ProposalPage() {
       <div className={styles.actions} data-print="hide">
         {savedAt ? <span className={styles.saveNotice}>{savedAt}</span> : null}
         <Button onClick={handleSave}>Save Draft</Button>
-        <Button primary onClick={handlePrint}>
-          Generate Proposal PDF
+        <Button primary onClick={openSummary} disabled={!totals.volume}>
+          Generate Merchant PDF
         </Button>
       </div>
     </section>

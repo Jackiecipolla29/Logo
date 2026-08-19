@@ -2,19 +2,23 @@ import { useRef, useState, type DragEvent } from 'react'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Field } from '../../components/Field'
+import { Callout } from '../../components/Callout'
 import { formatBytes, sanitizeNumeric } from '../../lib/format'
 import { useProposal } from '../../state/ProposalContext'
 import { cx } from '../../lib/cx'
+import { StatementReview } from './StatementReview'
 import styles from './StatementSection.module.css'
 
-const ACCEPT = '.pdf,.jpg,.jpeg,.png,.csv'
+const ACCEPT = '.pdf,.csv,.txt'
 
 export function StatementSection() {
   const {
     statement,
     setStatementField,
     statementFile,
-    setStatementFile,
+    selectStatementFile,
+    analysisStatus,
+    analysisError,
   } = useProposal()
   // Open by default on a blank proposal — manual entry is the only way in
   // until statement parsing exists. Stays collapsed when a saved proposal
@@ -29,11 +33,11 @@ export function StatementSection() {
     e.preventDefault()
     setDragging(false)
     const file = e.dataTransfer.files?.[0]
-    if (file) setStatementFile(file)
+    if (file) void selectStatementFile(file)
   }
 
   const clearFile = () => {
-    setStatementFile(null)
+    void selectStatementFile(null)
     if (inputRef.current) inputRef.current.value = ''
   }
 
@@ -67,7 +71,8 @@ export function StatementSection() {
           <div>
             <b>Drop a merchant statement here</b>
             <span>
-              PDF, JPG, PNG or CSV. We'll extract the key processing data.
+              PDF or CSV. We read the volume, fees, and card mix, and separate
+              out any ACH or check activity.
             </span>
           </div>
         </div>
@@ -87,7 +92,7 @@ export function StatementSection() {
             type="file"
             accept={ACCEPT}
             hidden
-            onChange={(e) => setStatementFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => void selectStatementFile(e.target.files?.[0] ?? null)}
           />
         </div>
       </div>
@@ -107,9 +112,21 @@ export function StatementSection() {
               Remove
             </button>
           </div>
-          <b>Ready to analyze</b>
+          <b>
+            {analysisStatus === 'parsing'
+              ? 'Reading…'
+              : analysisStatus === 'ready'
+                ? 'Analyzed'
+                : analysisStatus === 'error'
+                  ? 'Could not read'
+                  : 'Ready to analyze'}
+          </b>
         </div>
       ) : null}
+
+      {analysisError ? <Callout tone="warning">{analysisError}</Callout> : null}
+
+      <StatementReview />
 
       {manualOpen ? (
         <div className={styles.manualPanel}>

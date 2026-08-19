@@ -30,3 +30,22 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+
+.internal {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-2);
+}
+
+.internalHead {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 4px;
+}
+
+.negative {
+  color: #a13030;
+}

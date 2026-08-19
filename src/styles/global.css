@@ -47,6 +47,12 @@ select {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+/* Placeholders carry suggested values, so they must not read as entered ones. */
+input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
 input:focus,
 select:focus {
   outline: none;

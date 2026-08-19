@@ -1,11 +1,12 @@
 import { Card } from '../../components/Card'
 import { RollingNumber } from '../../components/RollingNumber'
-import { percent } from '../../lib/format'
+import { money, percent } from '../../lib/format'
 import { useProposal } from '../../state/ProposalContext'
+import { cx } from '../../lib/cx'
 import styles from './PricingSummary.module.css'
 
 export function PricingSummary() {
-  const { totals } = useProposal()
+  const { totals, floorRate, costBasis } = useProposal()
 
   return (
     <Card className={styles.summary}>
@@ -29,6 +30,37 @@ export function PricingSummary() {
         <b>
           <RollingNumber value={totals.annualSavings} />
         </b>
+      </div>
+
+      {/* Internal margin block — never shown to the merchant. */}
+      <div className={styles.internal} data-print="hide">
+        <div className={styles.internalHead}>Internal — not on the proposal</div>
+        <div className={styles.row}>
+          <span>Pass-through cost</span>
+          <b>{money(totals.hardCost)}</b>
+        </div>
+        <div className={styles.row}>
+          <span>Floor rate</span>
+          <b>{percent(floorRate)}</b>
+        </div>
+        <div className={styles.row}>
+          <span>USCS margin / month</span>
+          <b className={cx(totals.belowCost && styles.negative)}>
+            {money(totals.margin)}
+          </b>
+        </div>
+        <div className={styles.row}>
+          <span>Margin on volume</span>
+          <b className={cx(totals.belowCost && styles.negative)}>
+            {percent(totals.marginPct)}
+          </b>
+        </div>
+        {costBasis.platformMonthlyCost > 0 ? (
+          <div className={styles.row}>
+            <span>Platform cost</span>
+            <b>{money(costBasis.platformMonthlyCost)}</b>
+          </div>
+        ) : null}
       </div>
     </Card>
   )

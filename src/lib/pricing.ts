@@ -1,14 +1,5 @@
 import { num } from './format'
-
-/** Visa NABU / MC AANF-style network access fees, per authorization. */
-export const NETWORK_PER_ITEM = 0.0195
-
-/**
- * Pass-through estimate = blended interchange (1.61%) + network dues &
- * assessments (0.14%). Quick estimate only; the Detailed Comparison page
- * computes fees exactly, line by line.
- */
-export const PASS_THROUGH_PCT = 1.75
+import { hardCost, passThroughPct, type CostBasis } from './costBasis'
 
 /** Card-brand cap on surcharge-style dual-pricing spreads. */
 export const DUAL_PRICING_CAP = 3
@@ -16,11 +7,11 @@ export const DUAL_PRICING_CAP = 3
 export type OfferType = 'ic' | 'dual'
 
 export interface StatementInput {
-  /** Monthly card volume. */
+  /** Card-only monthly volume — ACH/check volume is excluded upstream. */
   volume: string
-  /** Total fees the current processor charged for the month. */
+  /** Card-only fees the current processor charged for the month. */
   fees: string
-  /** Transaction (item) count for the month. */
+  /** Card transaction count for the month. */
   txns: string
 }
 
@@ -35,6 +26,7 @@ export interface OfferInput {
 
 export interface ProposalTotals {
   volume: number
+  txns: number
   currentCost: number
   uscsCost: number
   savings: number
@@ -45,35 +37,64 @@ export interface ProposalTotals {
   threeYearSavings: number
   fiveYearSavings: number
   dualPctOverCap: boolean
+
+  /** What the card volume costs USCS before margin. */
+  hardCost: number
+  /** USCS gross profit on the deal, per month. */
+  margin: number
+  /** Margin as a % of card volume — the basis points we actually keep. */
+  marginPct: number
+  /** True when the offer prices at or below what the account costs us. */
+  belowCost: boolean
+  /** True once the rep has entered enough to quote. */
+  hasOffer: boolean
 }
 
-/** The mockup's `calc()`, as a pure function. */
+/**
+ * Prices the offer against the merchant's current card-only cost.
+ *
+ * Interchange+ bills pass-through at cost and adds the markup, so the merchant
+ * pays hard cost + margin. Dual pricing moves the processing cost to the
+ * cardholder, so the merchant pays only the monthly and equipment fees.
+ */
 export function calcProposal(
   statement: StatementInput,
   offer: OfferInput,
+  basis: CostBasis,
 ): ProposalTotals {
   const volume = num(statement.volume)
   const currentCost = num(statement.fees)
   const txns = num(statement.txns)
 
+  const cost = hardCost(basis, volume, txns)
+  const monthly = num(offer.monthly)
+  const equipment = num(offer.equipment)
+
   let uscsCost: number
+  let revenue: number
+
   if (offer.type === 'dual') {
-    uscsCost = num(offer.monthly) + num(offer.equipment)
+    uscsCost = monthly + equipment
+    // The cardholder-paid spread is what funds processing under dual pricing.
+    revenue = volume * (num(offer.dualPct) / 100) + monthly + equipment
   } else {
-    const passThrough =
-      volume * (PASS_THROUGH_PCT / 100) + txns * NETWORK_PER_ITEM
-    uscsCost =
-      passThrough +
-      volume * (num(offer.markup) / 100) +
-      txns * num(offer.item) +
-      num(offer.monthly) +
-      num(offer.equipment)
+    const markupRevenue =
+      volume * (num(offer.markup) / 100) + txns * num(offer.item)
+    uscsCost = cost + markupRevenue + monthly + equipment
+    revenue = markupRevenue + monthly + equipment
   }
 
+  const margin = revenue - basis.platformMonthlyCost - (offer.type === 'dual' ? cost : 0)
   const savings = Math.max(0, currentCost - uscsCost)
+
+  const hasOffer =
+    offer.type === 'dual'
+      ? offer.monthly.trim() !== ''
+      : offer.markup.trim() !== '' || offer.item.trim() !== ''
 
   return {
     volume,
+    txns,
     currentCost,
     uscsCost,
     savings,
@@ -85,21 +106,40 @@ export function calcProposal(
     fiveYearSavings: savings * 60,
     dualPctOverCap:
       offer.type === 'dual' && num(offer.dualPct) > DUAL_PRICING_CAP + 0.0001,
+    hardCost: cost,
+    margin,
+    marginPct: volume ? (margin / volume) * 100 : 0,
+    belowCost: hasOffer && volume > 0 && margin <= 0,
+    hasOffer,
   }
 }
 
-/** Field defaults per pricing model — applied when the rep switches models. */
-export const OFFER_DEFAULTS: Record<
-  OfferType,
-  Pick<OfferInput, 'markup' | 'item' | 'monthly' | 'equipment'>
-> = {
-  ic: { markup: '0.25', item: '0.07', monthly: '9.95', equipment: '0' },
-  dual: { markup: '0.00', item: '0.00', monthly: '59.00', equipment: '0' },
+/**
+ * The cheapest the account can be quoted without losing money — pass-through
+ * plus platform cost, expressed as an effective rate.
+ */
+export function floorRate(
+  basis: CostBasis,
+  volume: number,
+  txns: number,
+): number {
+  if (!volume) return passThroughPct(basis)
+  return ((hardCost(basis, volume, txns) + basis.platformMonthlyCost) / volume) * 100
+}
+
+/** Sell rates start blank — the rep quotes each account deliberately. */
+export const EMPTY_OFFER: OfferInput = {
+  type: 'ic',
+  markup: '',
+  item: '',
+  monthly: '',
+  equipment: '',
+  dualPct: '',
 }
 
 /**
- * Card-mix split observed on typical retail statements (Visa-heavy). Used to
- * seed the comparison worksheet from the proposal's single volume figure.
+ * Card-mix split observed on typical retail statements (Visa-heavy). Only used
+ * to seed the comparison worksheet when a parsed statement gives no real mix.
  */
 export const CARD_MIX = {
   visa: 0.7487,

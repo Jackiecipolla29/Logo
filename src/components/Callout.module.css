@@ -1,0 +1,43 @@
+/* Plain footnote — the mockup's .note */
+.note {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.55;
+}
+
+/* Boxed reference note — the mockup's .interchangeNote */
+.boxed {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.6;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfc;
+  margin-bottom: 14px;
+}
+
+/* Compliance advisory — the mockup's .dualNote */
+.advisory {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fffaf0;
+  border: 1px solid #efe1c0;
+  font-size: 11.5px;
+  color: #6e5716;
+  line-height: 1.55;
+}
+
+/* Hard warning — the mockup's .dualWarn */
+.warning {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: #fdf0f0;
+  border: 1px solid #eecaca;
+  color: #a13030;
+  font-size: 11.5px;
+  font-weight: 600;
+}

@@ -1,0 +1,19 @@
+/* Design tokens — lifted verbatim from the approved mockup. */
+:root {
+  --white: #ffffff;
+  --grey: #d1d1d2;
+  --black: #040404;
+  --blue: #2493ea;
+  --blue-soft: #eaf5fe;
+  --blue-tint: rgba(36, 147, 234, 0.08);
+  --canvas: #f4f5f6;
+  --line: #e7e8ea;
+  --line-2: #d9dbde;
+  --muted: #6d7178;
+  --faint: #9a9ea4;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(4, 4, 4, 0.04), 0 8px 28px rgba(4, 4, 4, 0.05);
+
+  --font-sans: "Archivo", Arial, sans-serif;
+  --font-mono: "Fragment Mono", monospace;
+}

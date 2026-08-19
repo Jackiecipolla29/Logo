@@ -1,0 +1,4 @@
+/* The mockup gives the first note extra separation from the table. */
+.firstNote {
+  margin-top: 16px;
+}

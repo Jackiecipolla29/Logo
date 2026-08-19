@@ -1,0 +1,38 @@
+/* Print stylesheet — the proposal prints, the chrome does not.
+   Ported from the mockup's @media print block; selectors are now data
+   attributes because CSS Modules hash class names. */
+@media print {
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  [data-print="shell"] {
+    display: block !important;
+  }
+
+  [data-print="main"] {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  [data-print="page"] {
+    display: block !important;
+  }
+
+  [data-print="subtitle"] {
+    display: none !important;
+  }
+
+  [data-print="card"] {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  [data-print="lower"] {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  [data-print-glow]::before {
+    display: none !important;
+  }
+}

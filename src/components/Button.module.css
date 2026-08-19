@@ -1,0 +1,88 @@
+/* Large action button — the mockup's .btn */
+.btn {
+  border: 1px solid var(--line-2);
+  background: var(--white);
+  padding: 13px 20px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--black);
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--black);
+}
+
+.btn.primary {
+  background: var(--blue);
+  color: var(--black);
+  border-color: var(--blue);
+  box-shadow: 0 0 24px rgba(36, 147, 234, 0.35);
+}
+
+.btn.primary:hover {
+  box-shadow: 0 0 36px rgba(36, 147, 234, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Compact button — the mockup's .smallBtn */
+.small {
+  border: 1px solid var(--line-2);
+  background: var(--white);
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--black);
+  transition: all 0.15s;
+}
+
+.small:hover {
+  border-color: var(--black);
+}
+
+.small.primary {
+  background: var(--black);
+  color: var(--white);
+  border-color: var(--black);
+}
+
+.small.primary:hover {
+  box-shadow: 0 5px 14px rgba(4, 4, 4, 0.22);
+}
+
+/* Header action — the mockup's .upload */
+.header {
+  border: 1px solid var(--black);
+  background: var(--black);
+  color: var(--white);
+  padding: 12px 18px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+.header:hover {
+  box-shadow: 0 6px 18px rgba(4, 4, 4, 0.22);
+  transform: translateY(-1px);
+}
+
+.btn:disabled,
+.small:disabled,
+.header:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

@@ -1,0 +1,60 @@
+/* Compact tile inside the savings hero — the mockup's .lt */
+.tile {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 15px;
+}
+
+.tile > b {
+  display: block;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  font-variation-settings: "wdth" 96;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile > span {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* Standalone KPI card — the mockup's .compKpi */
+.kpi {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.kpi > span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 7px;
+}
+
+.kpi > b {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 96;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi.blue {
+  border-color: rgba(36, 147, 234, 0.45);
+  background: linear-gradient(180deg, var(--blue-soft), var(--white) 75%);
+}
+
+.kpi.blue > b {
+  color: var(--blue);
+}

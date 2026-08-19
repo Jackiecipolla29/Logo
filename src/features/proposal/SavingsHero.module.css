@@ -1,0 +1,102 @@
+.savings {
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 26px 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.savings::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    620px 300px at 12% -40px,
+    rgba(36, 147, 234, 0.1),
+    transparent 60%
+  );
+}
+
+.savings > * {
+  position: relative;
+}
+
+.headline {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--blue);
+  font-weight: 400;
+}
+
+.saveNum {
+  font-size: 64px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  color: var(--black);
+  margin: 12px 0 4px;
+  font-variation-settings: "wdth" 96;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+}
+
+.longterm {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.processorFees {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.processorFeesHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 0;
+}
+
+.processorFeesHead h3 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.processorTotal {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 96;
+  font-variant-numeric: tabular-nums;
+}
+
+.processorRate {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--faint);
+  margin-top: 4px;
+}
+
+@media (max-width: 960px) {
+  .saveNum {
+    font-size: 44px;
+  }
+}

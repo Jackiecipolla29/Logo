@@ -1,0 +1,27 @@
+.compTop {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.compBottom {
+  margin-top: 2px;
+}
+
+.detailCompareGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+@media (max-width: 960px) {
+  .compTop {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .detailCompareGrid {
+    grid-template-columns: 1fr;
+  }
+}

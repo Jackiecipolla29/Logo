@@ -149,3 +149,67 @@
     gap: 3px;
   }
 }
+
+/* Candidate picker — the agent chooses which figure is the volume. */
+.candidates {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.candidate {
+  border: 1px solid #e0cfa4;
+  background: var(--white);
+  border-radius: 9px;
+  padding: 9px 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.candidate:hover {
+  border-color: #8a6d1f;
+}
+
+.candidate.chosen {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.candidateName {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.candidateAmount {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--black);
+  margin-top: 4px;
+}
+
+.confirmButton {
+  margin-top: 12px;
+  border: 1px solid var(--black);
+  background: var(--black);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.confirmButton:hover {
+  box-shadow: 0 5px 14px rgba(4, 4, 4, 0.22);
+}

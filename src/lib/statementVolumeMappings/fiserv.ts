@@ -13,6 +13,7 @@ export const FISERV: FamilyMapping = {
   displayName: 'Fiserv / First Data',
   verified: true,
   source: 'Fiserv merchant support terms glossary, plus a USCS-supplied statement.',
+  platformMarkers: [/\bamount\s+submitted\b/i, /\bamount\s+processed\b/i],
   identifiers: [
     /\bfiserv\b/i,
     /\bfirst\s*data\b/i,
@@ -61,6 +62,8 @@ export const FISERV: FamilyMapping = {
     { label: /\bfees?\s+charged\b/i, name: 'Fees Charged' },
     { label: /^fees\b/i, name: 'Fees' },
   ],
+  excludedFeeLabels: [],
+  passThroughFeeLabels: [],
   transactionCountLabels: [],
   netProcessedLabels: [
     { label: /\btotal\s+amount\s+processed\b/i, name: 'Total Amount Processed' },

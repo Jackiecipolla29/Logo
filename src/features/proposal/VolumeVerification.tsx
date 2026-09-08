@@ -34,12 +34,18 @@ function Check() {
 export function VolumeVerification({
   volume,
   fallbackFees,
+  confirmed,
+  onConfirm,
+  onPickCandidate,
 }: {
   volume: VolumeResolution
   /** Card-only fees from the fee analysis, when the volume block found none. */
   fallbackFees: number | null
+  confirmed: boolean
+  onConfirm: () => void
+  onPickCandidate: (amount: number, name: string) => void
 }) {
-  const review = volume.confidence === 'review-required'
+  const review = volume.confidence === 'review-required' && !confirmed
   const fees = volume.financials.processingFees ?? fallbackFees
   const rate =
     volume.processingVolume && fees
@@ -106,6 +112,18 @@ export function VolumeVerification({
           </div>
         ) : null}
 
+        {volume.financials.passThroughCosts !== null ? (
+          <div className={styles.row}>
+            <span className={styles.label}>Pass-through costs</span>
+            <span className={styles.foundAs}>
+              Interchange and scheme fees, billed separately
+            </span>
+            <span className={styles.value}>
+              {money(volume.financials.passThroughCosts)}
+            </span>
+          </div>
+        ) : null}
+
         {volume.financials.netProcessedAmount !== null ? (
           <div className={styles.row}>
             <span className={styles.label}>Net after fees</span>
@@ -133,26 +151,75 @@ export function VolumeVerification({
         <div className={styles.math}>
           {volume.reconciliation.holds ? (
             <>
-              <Check /> {money(volume.reconciliation.submitted)} −{' '}
-              {money(volume.reconciliation.fees)} ={' '}
-              {money(volume.reconciliation.processed)} — the statement's own
+              <Check /> {money(volume.reconciliation.volume)} −{' '}
+              {money(volume.reconciliation.deductions)} in deductions ={' '}
+              {money(volume.reconciliation.net)} — the statement's own
               arithmetic confirms which figure is pre-fee.
             </>
           ) : (
             <>
-              {money(volume.reconciliation.submitted)} −{' '}
-              {money(volume.reconciliation.fees)} ={' '}
-              {money(volume.reconciliation.submitted - volume.reconciliation.fees)},
-              but the statement shows{' '}
-              {money(volume.reconciliation.processed)} — out by{' '}
-              {money(Math.abs(volume.reconciliation.delta))}.
+              {money(volume.reconciliation.volume)} −{' '}
+              {money(volume.reconciliation.deductions)} ={' '}
+              {money(
+                volume.reconciliation.volume - volume.reconciliation.deductions,
+              )}
+              , but the statement shows {money(volume.reconciliation.net)} — out
+              by {money(Math.abs(volume.reconciliation.delta))}.
             </>
           )}
         </div>
       ) : null}
 
-      {volume.reviewReason ? (
-        <div className={styles.reviewNote}>{volume.reviewReason}</div>
+      {volume.reviewReason && !confirmed ? (
+        <div className={styles.reviewNote}>
+          {volume.reviewReason}
+          {volume.candidates.length > 1 ? (
+            <div className={styles.candidates}>
+              {volume.candidates.slice(0, 3).map((c) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  className={cx(
+                    styles.candidate,
+                    c.amount === volume.processingVolume && styles.chosen,
+                  )}
+                  onClick={() => onPickCandidate(c.amount, c.name)}
+                >
+                  <span className={styles.candidateName}>{c.name}</span>
+                  <span className={styles.candidateAmount}>
+                    {money(c.amount)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {volume.processingVolume !== null ? (
+            <button
+              type="button"
+              className={styles.confirmButton}
+              onClick={onConfirm}
+            >
+              Confirm {money(volume.processingVolume)} as the processing volume
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {confirmed ? (
+        <div className={styles.math}>
+          <Check /> Confirmed by the agent.
+        </div>
+      ) : null}
+
+      {volume.excludedFees.length ? (
+        <div className={styles.ignored}>
+          {volume.excludedFees.map((f) => (
+            <div key={f.name}>
+              Left out of processing cost: <b>{f.name}</b> ({money(f.amount)}) —{' '}
+              {f.because}
+            </div>
+          ))}
+        </div>
       ) : null}
 
       {volume.excluded.length ? (

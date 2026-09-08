@@ -1,12 +1,18 @@
 import { CHASE } from './chase'
+import { CLOVER } from './clover'
+import { ELAVON } from './elavon'
 import { FISERV } from './fiserv'
 import { GENERIC } from './generic'
 import { GLOBAL_PAYMENTS } from './globalPayments'
 import { HEARTLAND } from './heartland'
 import { QUICKBOOKS } from './quickbooks'
+import { NORTH_AMERICAN_BANCARD } from './northAmericanBancard'
+import { PAYPAL } from './paypal'
 import { SQUARE } from './square'
+import { STRIPE } from './stripe'
+import { TOAST } from './toast'
+import { WORLDPAY } from './worldpay'
 import { TSYS } from './tsys'
-import { UNVERIFIED_FAMILIES } from './unverified'
 import {
   EMPTY_FINANCIALS,
   type FamilyMapping,
@@ -27,20 +33,57 @@ export {
   QUICKBOOKS,
   TSYS,
   GLOBAL_PAYMENTS,
+  ELAVON,
+  WORLDPAY,
+  TOAST,
+  PAYPAL,
+  STRIPE,
+  CLOVER,
+  NORTH_AMERICAN_BANCARD,
   GENERIC,
 }
 
 /** Verified mappings first — a verified family should win a tie. */
 export const FAMILIES: FamilyMapping[] = [
+  // Reseller brands are tested first: recognising "Clover" or "North" has to
+  // beat the platform markers those statements also carry.
+  CLOVER,
+  NORTH_AMERICAN_BANCARD,
+  TOAST,
+  PAYPAL,
+  STRIPE,
+  ELAVON,
+  WORLDPAY,
+  GLOBAL_PAYMENTS,
+  TSYS,
   FISERV,
   CHASE,
   HEARTLAND,
   SQUARE,
   QUICKBOOKS,
-  TSYS,
-  GLOBAL_PAYMENTS,
-  ...UNVERIFIED_FAMILIES,
 ]
+
+/** Mappings a reseller brand can route to, by structure. */
+const PLATFORMS: FamilyMapping[] = [FISERV, TSYS]
+
+/**
+ * Works out which platform produced a reseller's statement.
+ *
+ * North prints on Fiserv, TSYS or its own layout, and the labels mean
+ * different things on each — so the structure decides, not the brand.
+ */
+export function detectPlatform(
+  brand: FamilyMapping,
+  text: string,
+): FamilyMapping | null {
+  if (!brand.delegatesTo?.length) return null
+  for (const platform of PLATFORMS) {
+    if (!brand.delegatesTo.includes(platform.family)) continue
+    const markers = platform.platformMarkers ?? []
+    if (markers.some((re) => re.test(text))) return platform
+  }
+  return null
+}
 
 export function detectFamily(text: string): FamilyMapping {
   for (const family of FAMILIES) {
@@ -113,16 +156,16 @@ const RECONCILE_TOLERANCE = 1
  * arithmetic off the statement.
  */
 export function reconcile(
-  submitted: number | null,
-  fees: number | null,
-  processed: number | null,
+  volume: number | null,
+  deductions: number | null,
+  net: number | null,
 ): Reconciliation | null {
-  if (submitted === null || fees === null || processed === null) return null
-  const delta = submitted - fees - processed
+  if (volume === null || deductions === null || net === null) return null
+  const delta = volume - deductions - net
   return {
-    submitted,
-    fees,
-    processed,
+    volume,
+    deductions,
+    net,
     delta,
     holds: Math.abs(delta) <= RECONCILE_TOLERANCE,
   }
@@ -137,8 +180,16 @@ export function reconcile(
  */
 export function resolveVolume(lines: string[]): VolumeResolution {
   const text = lines.join('\n')
-  const family = detectFamily(text)
-  const usable = family.verified ? family : GENERIC
+  const brand = detectFamily(text)
+  // A reseller brand only tells us who sold the account; the layout underneath
+  // decides what the labels mean.
+  const platform = detectPlatform(brand, text)
+  const family = platform ?? brand
+  const usable = family.verified && family.preferredVolumeLabels.length
+    ? family
+    : family.preferredVolumeLabels.length
+      ? family
+      : GENERIC
 
   const excluded: VolumeResolution['excluded'] = []
   for (const bad of usable.excludedVolumeLabels) {
@@ -154,6 +205,33 @@ export function resolveVolume(lines: string[]): VolumeResolution {
     : findLabel(lines, usable.secondaryVolumeLabels)
   const chosen = preferred ?? secondary
 
+  // Everything the agent could reasonably choose instead, best first. Families
+  // that need confirmation present this list rather than a single answer.
+  const candidates: VolumeResolution['candidates'] = []
+  const seen = new Set<string>()
+  for (const [labels, isPreferred] of [
+    [usable.preferredVolumeLabels, true],
+    [usable.secondaryVolumeLabels, false],
+  ] as const) {
+    for (const label of labels) {
+      const hit = findLabel(lines, [label])
+      if (!hit || seen.has(hit.name)) continue
+      seen.add(hit.name)
+      candidates.push({ ...hit, preferred: isPreferred })
+    }
+  }
+
+  // Deductions that are not the cost of processing a card.
+  const excludedFees: VolumeResolution['excludedFees'] = []
+  for (const bad of usable.excludedFeeLabels) {
+    const hit = findLabel(lines, [bad])
+    if (hit) {
+      excludedFees.push({ name: hit.name, amount: hit.amount, because: bad.because })
+    }
+  }
+
+  const passThrough = findLabel(lines, usable.passThroughFeeLabels)
+
   const fees = findLabel(lines, usable.feeLabels)
   const count = findLabel(lines, usable.transactionCountLabels, readCountOnLine)
   const netProcessed = findLabel(lines, usable.netProcessedLabels)
@@ -164,16 +242,23 @@ export function resolveVolume(lines: string[]): VolumeResolution {
   // opposite: the statement only gave us the net number.
   const netIsSameField =
     !!chosen && !!netProcessed && chosen.name === netProcessed.name
+  // Everything the statement takes off the volume, not just the processing
+  // fees — otherwise a statement that also withholds lending or delivery
+  // charges never balances and a correct volume looks wrong.
+  const deductions =
+    fees === null && passThrough === null && !excludedFees.length
+      ? null
+      : (fees?.amount ?? 0) +
+        (passThrough?.amount ?? 0) +
+        excludedFees.reduce((sum, f) => sum + f.amount, 0)
+
   const check = netIsSameField
     ? null
-    : reconcile(
-        chosen?.amount ?? null,
-        fees?.amount ?? null,
-        netProcessed?.amount ?? null,
-      )
+    : reconcile(chosen?.amount ?? null, deductions, netProcessed?.amount ?? null)
 
   const buildFinancials = (confirmed: boolean): NormalizedFinancials => ({
     ...EMPTY_FINANCIALS,
+    passThroughCosts: passThrough?.amount ?? null,
     // Only a confirmed reading fills the normalized field. An unconfirmed
     // candidate stays out rather than being passed off as gross volume.
     grossCardVolume: confirmed ? (chosen?.amount ?? null) : null,
@@ -200,6 +285,11 @@ export function resolveVolume(lines: string[]): VolumeResolution {
       confidence: 'review-required',
       reconciliation: check,
       excluded,
+      candidates,
+      excludedFees,
+      needsConfirmation: true,
+      confirmationPrompt: brand.confirmationPrompt ?? null,
+      platform: platform?.family ?? null,
       reviewReason: `${family.displayName} statements are not mapped yet, and its field names are not assumed to mean what another processor's do. Confirm the processing volume before quoting.`,
       financials: buildFinancials(false),
     }
@@ -217,6 +307,11 @@ export function resolveVolume(lines: string[]): VolumeResolution {
       confidence: 'review-required',
       reconciliation: check,
       excluded,
+      candidates,
+      excludedFees,
+      needsConfirmation: true,
+      confirmationPrompt: brand.confirmationPrompt ?? null,
+      platform: platform?.family ?? null,
       reviewReason:
         'No field on this statement could be identified as pre-fee card volume. Enter it from the paper.',
       financials: buildFinancials(false),
@@ -227,8 +322,16 @@ export function resolveVolume(lines: string[]): VolumeResolution {
   // strong on its own; anything less asks for a second pair of eyes.
   let confidence: VolumeResolution['confidence']
   let reviewReason: string | null = null
+  // Some families print several layouts, so even a clean match is a proposal
+  // to the agent rather than an answer.
+  const needsConfirmation = Boolean(brand.requiresConfirmation)
 
-  if (netIsSameField) {
+  if (needsConfirmation) {
+    // Keep the best candidate visible so the agent can accept it in one click,
+    // but never let it reach a comparison unconfirmed.
+    confidence = 'review-required'
+    reviewReason = brand.confirmationPrompt ?? null
+  } else if (netIsSameField) {
     confidence = 'review-required'
     reviewReason = `The only figure this statement offers — "${chosen.name}" — is the one that already has fees taken out. Enter the pre-fee card volume from the paper.`
   } else if (check?.holds) {
@@ -249,13 +352,23 @@ export function resolveVolume(lines: string[]): VolumeResolution {
     family: family.family,
     familyName: family.displayName,
     familyVerified: family.verified,
-    processingVolume: confidence === 'review-required' ? null : chosen.amount,
+    processingVolume:
+      confidence === 'review-required' && !needsConfirmation
+        ? null
+        : chosen.amount,
     source: chosen.name,
     transactionCount: count?.amount ?? null,
     transactionCountSource: count?.name ?? null,
     confidence,
     reconciliation: check,
     excluded,
+    candidates,
+    excludedFees,
+    needsConfirmation,
+    confirmationPrompt: needsConfirmation
+      ? (brand.confirmationPrompt ?? null)
+      : null,
+    platform: platform?.family ?? null,
     reviewReason,
     financials: buildFinancials(confidence !== 'review-required'),
   }

@@ -113,6 +113,16 @@ interface ProposalContextValue {
   setFeeCategory: (feeId: string, category: FeeCategory) => void
   /** True once parsed card-only figures are driving the quote. */
   analysisApplied: boolean
+  /**
+   * Whether the agent has signed off on the processing volume. Families with
+   * several statement layouts never reach a merchant unconfirmed.
+   */
+  volumeConfirmed: boolean
+  confirmVolume: () => void
+  /** Choose a different candidate as the processing volume. */
+  pickVolumeCandidate: (amount: number, name: string) => void
+  /** True when a comparison must not be generated yet. */
+  volumeNeedsConfirmation: boolean
   selectStatementFile: (file: File | null) => Promise<void>
 
   /** Whether the statement figures are on screen. Lives here so it survives
@@ -182,6 +192,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
   )
   // Open unless a parsed statement is already showing the same figures.
   const [manualOpen, setManualOpen] = useState(!draft?.parsedStatement)
+  const [volumeConfirmed, setVolumeConfirmed] = useState(false)
   /** Identifies the in-flight parse, so a superseded one cannot apply. */
   const parseToken = useRef(0)
 
@@ -367,6 +378,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
         if (token !== parseToken.current) return
         setParsedStatement(parsed)
         applyParsed(parsed, {})
+        setVolumeConfirmed(!parsed.volume?.needsConfirmation)
         setManualOpen(false)
         setAnalysisStatus('ready')
       } catch (err) {
@@ -488,9 +500,27 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
       setAnalysisError(null)
       setFeeOverrides(record.feeOverrides ?? {})
       setAnalysisApplied(Boolean(record.parsedStatement))
+      setVolumeConfirmed(!record.parsedStatement?.volume?.needsConfirmation)
       setManualOpen(!record.parsedStatement)
     },
     [savedProposals],
+  )
+
+  const confirmVolume = useCallback(() => setVolumeConfirmed(true), [])
+
+  const pickVolumeCandidate = useCallback(
+    (amount: number, name: string) => {
+      setStatement((prev) => ({ ...prev, volume: amount.toFixed(2) }))
+      setParsedStatement((prev) =>
+        prev?.volume
+          ? {
+              ...prev,
+              volume: { ...prev.volume, processingVolume: amount, source: name },
+            }
+          : prev,
+      )
+    },
+    [],
   )
 
   const startNewProposal = useCallback(() => {
@@ -506,6 +536,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     setAnalysisStatus('idle')
     setAnalysisError(null)
     setManualOpen(true)
+    setVolumeConfirmed(false)
     clearDraft()
   }, [])
 
@@ -536,6 +567,12 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     feeOverrides,
     setFeeCategory,
     analysisApplied,
+    volumeConfirmed,
+    confirmVolume,
+    pickVolumeCandidate,
+    volumeNeedsConfirmation: Boolean(
+      parsedStatement?.volume?.needsConfirmation && !volumeConfirmed,
+    ),
     selectStatementFile,
     manualOpen,
     setManualOpen,

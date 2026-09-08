@@ -18,6 +18,7 @@ export const TSYS: FamilyMapping = {
   displayName: 'TSYS',
   verified: true,
   source: 'USCS-supplied TSYS statement field mapping.',
+  platformMarkers: [/\bplan\s+summary\b/i, /\bamount\s+deducted\b/i, /\bamount\s+of\s+sales\b/i],
   identifiers: [
     /\btsys\b/i,
     /\btotal\s+system\s+services\b/i,
@@ -71,6 +72,8 @@ export const TSYS: FamilyMapping = {
     { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
     { label: /^fees\b/i, name: 'Fees' },
   ],
+  excludedFeeLabels: [],
+  passThroughFeeLabels: [],
   transactionCountLabels: [
     {
       label: /\bnumber\s+of\s+sales\b/i,

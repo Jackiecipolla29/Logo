@@ -65,6 +65,29 @@ export interface FamilyMapping {
   netProcessedLabels: VolumeLabel[]
   /** What actually reached the bank. */
   fundedLabels: VolumeLabel[]
+  /**
+   * Labels that look like fees but are not the cost of processing a card.
+   * Toast's "Other Withholdings" is the clearest case: it can carry lending
+   * repayments, delivery charges and marketplace tax.
+   */
+  excludedFeeLabels: ExcludedLabel[]
+  /** Costs the processor bills as pass-through in one line. */
+  passThroughFeeLabels: VolumeLabel[]
+  /**
+   * True when even a clean match must be confirmed by the agent before it
+   * reaches a comparison — some families have several statement layouts and
+   * the same label means different things across them.
+   */
+  requiresConfirmation?: boolean
+  /** Shown to the agent when confirmation is required. */
+  confirmationPrompt?: string
+  /**
+   * Brands that resell another processor's platform. The brand is detected
+   * first, then the underlying layout decides which mapping actually applies.
+   */
+  delegatesTo?: ProcessorFamily[]
+  /** Structural markers that identify this family as the underlying platform. */
+  platformMarkers?: RegExp[]
   /** What this processor means by each ambiguous term. */
   glossary: Record<string, string>
   notes?: string
@@ -75,6 +98,8 @@ export interface FamilyMapping {
  * never substituted for another just because the preferred field is absent.
  */
 export interface NormalizedFinancials {
+  /** Interchange and scheme fees billed as one pass-through line. */
+  passThroughCosts: number | null
   grossCardVolume: number | null
   netCardSales: number | null
   submittedVolume: number | null
@@ -87,6 +112,7 @@ export interface NormalizedFinancials {
 }
 
 export const EMPTY_FINANCIALS: NormalizedFinancials = {
+  passThroughCosts: null,
   grossCardVolume: null,
   netCardSales: null,
   submittedVolume: null,
@@ -106,9 +132,16 @@ export interface FieldReading {
 }
 
 export interface Reconciliation {
-  submitted: number
-  fees: number
-  processed: number
+  /** The candidate pre-fee figure. */
+  volume: number
+  /**
+   * Everything the statement takes off it: processing fees, any pass-through
+   * billed separately, and non-processing withholdings. Toast nets lending and
+   * delivery charges out too, so fees alone never balances the statement.
+   */
+  deductions: number
+  /** The statement's own post-deduction figure. */
+  net: number
   /** How far the arithmetic is out, in dollars. */
   delta: number
   holds: boolean
@@ -133,5 +166,19 @@ export interface VolumeResolution {
   excluded: Array<{ name: string; amount: number; because: string }>
   /** Why the agent has to choose, when they do. */
   reviewReason: string | null
+  /**
+   * Every plausible volume figure with the statement's own label, best first.
+   * Where a family needs confirmation the agent picks from these rather than
+   * retyping a number.
+   */
+  candidates: Array<{ name: string; amount: number; preferred: boolean }>
+  /** True when the agent must confirm before this reaches a comparison. */
+  needsConfirmation: boolean
+  /** The prompt to put in front of them. */
+  confirmationPrompt: string | null
+  /** The underlying platform, when a reseller brand was detected. */
+  platform: ProcessorFamily | null
+  /** Deductions that are not processing costs, with the reason. */
+  excludedFees: Array<{ name: string; amount: number; because: string }>
   financials: NormalizedFinancials
 }

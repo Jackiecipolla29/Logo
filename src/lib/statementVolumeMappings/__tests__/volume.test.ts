@@ -98,29 +98,180 @@ describe('Square', () => {
   })
 })
 
-describe('processors we have not mapped', () => {
-  it('names them but refuses to guess their field meanings', () => {
+describe('families that require agent confirmation', () => {
+  it('Elavon presents candidates instead of an answer', () => {
     const r = resolveVolume(
       lines(`
-        Elavon Merchant Services
-        Total Sales $60,000.00
-        Amount Processed $57,900.00
-        Total Fees $2,100.00
+        ELAVON MERCHANT SERVICES
+        Total Sales $77,400.00
+        Net Sales $76,100.00
+        Merchant Service Charge $2,180.00
+        Deposits $75,220.00
       `),
     )
-    expect(r.familyName).toBe('Elavon')
-    expect(r.familyVerified).toBe(false)
-    expect(r.processingVolume).toBeNull()
+    expect(r.family).toBe('elavon')
+    expect(r.needsConfirmation).toBe(true)
     expect(r.confidence).toBe('review-required')
-    expect(r.financials.grossCardVolume).toBeNull()
-    expect(r.reviewReason).toMatch(/not mapped yet/i)
+    // The best guess stays visible so it can be accepted in one click.
+    expect(r.processingVolume).toBeCloseTo(77400, 2)
+    expect(r.candidates.map((c) => c.name)).toContain('Net Sales')
+    expect(r.confirmationPrompt).toMatch(/more than one US layout/i)
   })
 
-  it('every unverified family carries no volume labels at all', () => {
-    for (const family of FAMILIES.filter((f) => !f.verified)) {
-      expect(family.preferredVolumeLabels, family.displayName).toEqual([])
-      expect(family.secondaryVolumeLabels, family.displayName).toEqual([])
-    }
+  it('Worldpay asks, and lists its candidates with the statement labels', () => {
+    const r = resolveVolume(
+      lines(`
+        Worldpay from FIS
+        Total Sales $210,300.00
+        Amount Processed $203,880.00
+        Net Deposit $203,880.00
+        Processing Fees $6,420.00
+      `),
+    )
+    expect(r.family).toBe('worldpay')
+    expect(r.needsConfirmation).toBe(true)
+    expect(r.confirmationPrompt).toMatch(/confirm the merchant/i)
+    const names = r.candidates.map((c) => c.name)
+    expect(names).toContain('Total Sales')
+    // Worldpay lists Amount Processed as a candidate — but only ever a
+    // candidate, because on Fiserv the same words are post-fee.
+    expect(names).toContain('Amount Processed')
+    expect(r.excluded.some((e) => e.name === 'Net Deposit')).toBe(true)
+  })
+})
+
+describe('reseller brands route to the platform underneath', () => {
+  it('Clover reads as Fiserv', () => {
+    const r = resolveVolume(
+      lines(`
+        Clover Merchant Services
+        Amount Submitted $44,100.00
+        Fees $1,320.00
+        Amount Processed $42,780.00
+      `),
+    )
+    expect(r.family).toBe('clover')
+    expect(r.processingVolume).toBeCloseTo(44100, 2)
+    expect(r.source).toBe('Amount Submitted')
+    expect(r.reconciliation?.holds).toBe(true)
+  })
+
+  it('North on a Fiserv layout uses the Fiserv mapping', () => {
+    const r = resolveVolume(
+      lines(`
+        North American Bancard
+        Amount Submitted $61,000.00
+        Fees $1,900.00
+        Amount Processed $59,100.00
+      `),
+    )
+    expect(r.platform).toBe('fiserv')
+    expect(r.source).toBe('Amount Submitted')
+    // Still confirmed by the agent — North is a brand over several platforms.
+    expect(r.needsConfirmation).toBe(true)
+  })
+
+  it('North on a TSYS layout uses the TSYS mapping', () => {
+    const r = resolveVolume(
+      lines(`
+        North Payments
+        PLAN SUMMARY
+        Amount of Sales $88,500.00
+        Amount Deducted $2,410.00
+      `),
+    )
+    expect(r.platform).toBe('tsys')
+    expect(r.source).toBe('Amount of Sales')
+    expect(r.excluded.some((e) => e.name === 'Amount Deducted')).toBe(true)
+  })
+
+  it('North on an unrecognised layout gives no number at all', () => {
+    const r = resolveVolume(
+      lines(`
+        North American Bancard
+        Fees Charged $3,100.00
+        Deposits $95,000.00
+      `),
+    )
+    expect(r.platform).toBeNull()
+    expect(r.processingVolume).toBeNull()
+    expect(r.confidence).toBe('review-required')
+  })
+})
+
+describe('Toast', () => {
+  const r = resolveVolume(
+    lines(`
+      Toast, Inc.
+      Payments $128,400.00
+      Number of Transactions 3,940
+      Fees $3,610.00
+      Other Withholdings $8,240.00
+      Net Deposits $116,550.00
+    `),
+  )
+
+  it('uses Payments as the volume', () => {
+    expect(r.family).toBe('toast')
+    expect(r.processingVolume).toBeCloseTo(128400, 2)
+    expect(r.transactionCount).toBe(3940)
+  })
+
+  it('keeps Other Withholdings out of the processing cost', () => {
+    // Toast Capital, delivery, marketplace tax — none of it changes with the
+    // card processor, and counting it would invent savings.
+    const held = r.excludedFees.find((f) => f.name === 'Other Withholdings')
+    expect(held?.amount).toBeCloseTo(8240, 2)
+    expect(held?.because).toMatch(/Toast Capital/i)
+    expect(r.financials.processingFees).toBeCloseTo(3610, 2)
+  })
+
+  it('never reads a payout as volume', () => {
+    expect(r.excluded.some((e) => e.name === 'Net Deposits')).toBe(true)
+  })
+})
+
+describe('PayPal', () => {
+  const r = resolveVolume(
+    lines(`
+      PayPal Complete Payments
+      Gross Amount $54,900.00
+      Transaction Count 1,610
+      PayPal Fees $1,180.00
+      Passthrough Fees $912.00
+      Net Disbursed Amount $52,808.00
+    `),
+  )
+
+  it('uses Gross Amount, before fees', () => {
+    expect(r.processingVolume).toBeCloseTo(54900, 2)
+    expect(r.source).toBe('Gross Amount')
+    expect(r.transactionCount).toBe(1610)
+  })
+
+  it('separates PayPal’s own fee from what it passes through', () => {
+    expect(r.financials.processingFees).toBeCloseTo(1180, 2)
+    expect(r.financials.passThroughCosts).toBeCloseTo(912, 2)
+    expect(r.financials.netProcessedAmount).toBeCloseTo(52808, 2)
+  })
+})
+
+describe('Stripe', () => {
+  const r = resolveVolume(
+    lines(`
+      Stripe Payments
+      Gross $31,200.00
+      Count 880
+      Fees $940.00
+      Net $30,260.00
+    `),
+  )
+  it('maps gross, count, fee and net without confusing them', () => {
+    expect(r.processingVolume).toBeCloseTo(31200, 2)
+    expect(r.transactionCount).toBe(880)
+    expect(r.financials.processingFees).toBeCloseTo(940, 2)
+    expect(r.financials.netProcessedAmount).toBeCloseTo(30260, 2)
+    expect(r.excluded.some((e) => e.name === 'Net')).toBe(true)
   })
 })
 

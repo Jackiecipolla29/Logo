@@ -21,8 +21,15 @@ const CATEGORIES: Array<{ value: FeeCategory; label: string; title: string }> = 
  * rep should only need it when a number looks wrong.
  */
 export function StatementReview() {
-  const { parsedStatement, statementTotals, feeOverrides, setFeeCategory } =
-    useProposal()
+  const {
+    parsedStatement,
+    statementTotals,
+    feeOverrides,
+    setFeeCategory,
+    volumeConfirmed,
+    confirmVolume,
+    pickVolumeCandidate,
+  } = useProposal()
   const [showLines, setShowLines] = useState(false)
 
   if (!parsedStatement || !statementTotals) return null
@@ -65,6 +72,9 @@ export function StatementReview() {
         <VolumeVerification
           volume={parsedStatement.volume}
           fallbackFees={t.cardFees || null}
+          confirmed={volumeConfirmed}
+          onConfirm={confirmVolume}
+          onPickCandidate={pickVolumeCandidate}
         />
       ) : null}
 

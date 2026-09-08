@@ -58,6 +58,8 @@ export const GLOBAL_PAYMENTS: FamilyMapping = {
     { label: /\bservice\s+costs?\b/i, name: 'Service Costs' },
     { label: /^fees\b/i, name: 'Fees' },
   ],
+  excludedFeeLabels: [],
+  passThroughFeeLabels: [],
   transactionCountLabels: [],
   netProcessedLabels: [],
   fundedLabels: [{ label: /\bnet\s+deposit\b/i, name: 'Net Deposit' }],

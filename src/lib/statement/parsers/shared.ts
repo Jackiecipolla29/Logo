@@ -65,7 +65,15 @@ export function plainMoney(token: string): number {
   return parseFloat(token.replace(/[^0-9.]/g, '')) || 0
 }
 
-export const MONEY = String.raw`\(?-?\$[\d,]+(?:\.\d{1,2})?\)?`
+/**
+ * A money amount, with or without a dollar sign.
+ *
+ * Plenty of statements — Worldpay's interchange-plus detail among them — print
+ * bare numbers. Requiring "$" meant those fee tables parsed as nothing at all.
+ * Without a sign the decimals are required, so a transaction count can never
+ * be mistaken for an amount.
+ */
+export const MONEY = String.raw`(?:\(?-?\$[\d,]+(?:\.\d{1,2})?\)?|\(?-?[\d,]+\.\d{2}\)?)`
 
 export function slug(prefix: string, i: number): string {
   return `${prefix}-${i}`

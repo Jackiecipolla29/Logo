@@ -223,6 +223,16 @@ export const VISA_PROGRAMS: InterchangeProgram[] = [
     method: 'debit-pin',
   },
   {
+    // "VS NON QUALIFIED CONSUMER CREDIT" — the description names the card
+    // category outright even though it is not a published program name.
+    name: 'Visa Consumer Credit',
+    brand: 'visa',
+    aliases: [/\bCONSUMER\s+CREDIT\b/i],
+    cardType: 'consumer-credit',
+    funding: 'credit',
+    issuer: 'consumer',
+  },
+  {
     name: 'Visa International',
     brand: 'visa',
     aliases: [/\bVI(SA)?\s*INTL?\b/i, /\bINTERNATIONAL\b/i],

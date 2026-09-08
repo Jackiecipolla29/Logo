@@ -9,7 +9,8 @@ export const MASTERCARD_PROGRAMS: InterchangeProgram[] = [
   {
     name: 'Merit III (Card Present)',
     brand: 'mastercard',
-    aliases: [/\bMERIT\s*(III|3)\b/i],
+    // Fiserv prints it as "MC-Domestic Merit III".
+    aliases: [/\bMERIT\s*(III|3)\b/i, /\bDOMESTIC\s+MERIT\s*(III|3)\b/i],
     cardType: 'consumer-credit',
     funding: 'credit',
     issuer: 'consumer',
@@ -56,7 +57,11 @@ export const MASTERCARD_PROGRAMS: InterchangeProgram[] = [
   {
     name: 'Mastercard Core / Consumer Credit',
     brand: 'mastercard',
-    aliases: [/\bMC\s*(CORE|CONSUMER)\b/i, /\bCORE\s*CREDIT\b/i],
+    aliases: [
+      /\bMC\s*(CORE|CONSUMER)\b/i,
+      /\bCORE\s*CREDIT\b/i,
+      /\bCONSUMER\s+CREDIT\b/i,
+    ],
     cardType: 'consumer-credit',
     funding: 'credit',
     issuer: 'consumer',

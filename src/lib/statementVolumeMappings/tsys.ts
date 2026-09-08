@@ -65,12 +65,16 @@ export const TSYS: FamilyMapping = {
       because: 'The processor’s discount charge, not sales.',
     },
   ],
+  // Discount Due, Discount Amount and Minimum Discount are categories, not the
+  // total — they are classified individually.
   feeLabels: [
+    { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
+    { label: /^fees\b/i, name: 'Fees' },
+  ],
+  categoryFeeLabels: [
     { label: /\bdiscount\s+due\b/i, name: 'Discount Due' },
     { label: /\bdiscount\s+amount\b/i, name: 'Discount Amount' },
     { label: /\bminimum\s+discount\b/i, name: 'Minimum Discount' },
-    { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
-    { label: /^fees\b/i, name: 'Fees' },
   ],
   excludedFeeLabels: [],
   passThroughFeeLabels: [],

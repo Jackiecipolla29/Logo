@@ -210,3 +210,23 @@
     grid-column: 2;
   }
 }
+
+/* A rate we worked out, never one the statement printed. */
+.derived {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.derivedTag {
+  display: inline-block;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  padding: 2px 5px;
+  vertical-align: 1px;
+}

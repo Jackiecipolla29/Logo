@@ -1,0 +1,26 @@
+FISERV MERCHANT SERVICES
+How To Read Your Statement — Interchange Plus Pricing
+Merchant Number 4455000012345678
+Statement Period Jun 01 2026 to Jun 30 2026
+
+SUMMARY
+Amount Submitted $28,410.55
+Fees $912.44
+Amount Processed $27,498.11
+
+CARD SUMMARY
+Visa 214 $18,220.30
+Mastercard 96 $7,140.25
+Discover 11 $1,050.00
+American Express 24 $2,000.00
+
+INTERCHANGE
+MC-Domestic Merit III 96 $7,140.25 1.58% $0.10 $122.42
+VI-Signature Preferred Retail 61 $6,880.10 2.10% $0.10 $150.58
+VI-Cps/Rewards 2 153 $11,340.20 1.95% $0.10 $236.44
+
+FEE SUMMARY
+VI/MC/DS Dues and Assessments 1 $38.12
+Discount Rate 345 $28,410.55 $213.08
+Per Item Fee 345 $27.60
+Monthly Service Fee 1 $9.95

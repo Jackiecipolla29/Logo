@@ -56,8 +56,8 @@ export const TOAST: FamilyMapping = {
     },
     { label: /^net\b/i, name: 'Net', because: 'Net of fees.' },
   ],
-  feeLabels: [
-    { label: /^fees\b/i, name: 'Fees' },
+  feeLabels: [{ label: /^fees\b/i, name: 'Fees' }],
+  categoryFeeLabels: [
     { label: /\bfee\s+adjustments?\b/i, name: 'Fee Adjustments' },
     { label: /\bmonthly\s+adjustments?\b/i, name: 'Monthly Adjustments' },
   ],

@@ -39,7 +39,10 @@ export const AMEX_PROGRAMS: InterchangeProgram[] = [
   {
     name: 'OptBlue Card Not Present',
     brand: 'amex',
-    aliases: [/\bOPT\s*BLUE\s*(CNP|CARD\s*NOT\s*PRESENT)\b/i],
+    aliases: [
+      /\bOPT\s*BLUE\s*(CNP|CARD\s*NOT\s*PRESENT)\b/i,
+      /\bOB\s*CNP\b/i,
+    ],
     cardType: 'consumer-credit',
     funding: 'credit',
     issuer: 'consumer',
@@ -48,7 +51,8 @@ export const AMEX_PROGRAMS: InterchangeProgram[] = [
   {
     name: 'OptBlue',
     brand: 'amex',
-    aliases: [/\bOPT\s*BLUE\b/i],
+    // Processors abbreviate OptBlue to "OB": "AX OB CNP SVC/PROF SVC T2".
+    aliases: [/\bOPT\s*BLUE\b/i, /\bOB\b/],
     cardType: 'consumer-credit',
     funding: 'credit',
     issuer: 'consumer',

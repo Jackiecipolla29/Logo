@@ -89,6 +89,10 @@ const NETWORK_PATTERNS: RegExp[] = [
 /** The processor's percentage markup over cost. */
 const MARKUP_PATTERNS: RegExp[] = [
   /\bbasis\s*points?\b/i,
+  // Worldpay's fee summary bills its own charge as a bare "Processing Fees"
+  // line alongside "Interchange Fees" and "Other Fees". Anchored, so
+  // "Transaction Processing Fee" still reads as a per-item charge.
+  /^processing\s+fees?$/i,
   /\bdiscount\s*(rate|fee)?\b/i,
   /\bmarkup\b/i,
   /\bqualified\s*(fee|rate)\b/i,

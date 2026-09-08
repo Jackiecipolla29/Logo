@@ -137,11 +137,20 @@ export function parseInterchangeRows(text: string): InterchangeParseResult {
         ratePct,
         perItem,
         interchangeCost: cost,
+        // Only ever derived — never presented as the statement's rate.
+        derivedRatePct:
+          volume && cost !== null ? (cost / volume) * 100 : null,
         effectiveRate: volume && cost !== null ? (cost / volume) * 100 : null,
         page,
-        // A rate printed on the statement is the truth; a reference figure is
-        // only ever a sanity check.
-        rateProvenance: ratePct !== null ? 'stated' : 'unknown',
+        // A rate printed on the statement is the truth. Where the statement
+        // gave only count, volume and cost, say plainly that the percentage
+        // shown was worked out here rather than quoted.
+        rateProvenance:
+          ratePct !== null
+            ? 'stated'
+            : volume && cost !== null
+              ? 'derived'
+              : 'unknown',
         typeProvenance: read.typeProvenance,
         methodProvenance: read.methodProvenance,
         confidence:

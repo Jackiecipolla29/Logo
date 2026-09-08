@@ -53,8 +53,11 @@ export const GLOBAL_PAYMENTS: FamilyMapping = {
     },
   ],
   feeLabels: [
-    { label: /\bdiscount\s+fees?\b/i, name: 'Discount Fees' },
     { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
+    { label: /\btotal\s+amount\s+owing\b/i, name: 'Total Amount Owing' },
+  ],
+  categoryFeeLabels: [
+    { label: /\bdiscount\s+fees?\b/i, name: 'Discount Fees' },
     { label: /\bservice\s+costs?\b/i, name: 'Service Costs' },
     { label: /^fees\b/i, name: 'Fees' },
   ],

@@ -53,10 +53,8 @@ export const CHASE: FamilyMapping = {
       because: 'Funding totals are post-fee.',
     },
   ],
-  feeLabels: [
-    { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
-    { label: /\bservice\s+charges?\b/i, name: 'Service Charges' },
-  ],
+  feeLabels: [{ label: /\btotal\s+fees?\b/i, name: 'Total Fees' }],
+  categoryFeeLabels: [{ label: /\bservice\s+charges?\b/i, name: 'Service Charges' }],
   excludedFeeLabels: [],
   passThroughFeeLabels: [],
   transactionCountLabels: [],

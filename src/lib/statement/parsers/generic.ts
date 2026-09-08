@@ -84,9 +84,12 @@ export function parse(text: string): ParsedStatement {
   let statedTotalFees: number | undefined
   let statedTxns: number | undefined = volume.transactionCount ?? undefined
 
-  for (const line of lines) {
-    if (interchange.consumed.has(line)) continue
+  const alreadyRead = new Set([...interchange.consumed, ...volume.consumedLines])
 
+  for (const line of lines) {
+    // The statement's own totals are read off every line, consumed or not:
+    // they are what the parsed rows get reconciled against, and a statement
+    // whose only fee figure is its total still has to produce one fee line.
     if (statedTotalFees === undefined) {
       const m = TOTAL_FEES_RE.exec(line)
       if (m) statedTotalFees = plainMoney(m[2])
@@ -96,6 +99,10 @@ export function parse(text: string): ParsedStatement {
       const m = TXN_RE.exec(line)
       if (m) statedTxns = parseInt(m[1].replace(/,/g, ''), 10)
     }
+
+    // Lines already read as a summary total or as interchange detail must not
+    // be read a second time as an individual fee.
+    if (alreadyRead.has(line)) continue
 
     if (
       BRAND_LABEL_RE.test(line) &&

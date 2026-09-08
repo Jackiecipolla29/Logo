@@ -52,7 +52,11 @@ export const WORLDPAY: FamilyMapping = {
       because: 'Funding after fees.',
     },
   ],
-  feeLabels: [
+  // The statement's own total only. Processing, Discount, Service, Transaction
+  // and Monthly Fees are itemised categories and must reach the classifier
+  // separately rather than being read as the total.
+  feeLabels: [{ label: /\btotal\s+fees?\b/i, name: 'Total Fees' }],
+  categoryFeeLabels: [
     { label: /\bprocessing\s+fees?\b/i, name: 'Processing Fees' },
     { label: /\bdiscount\s+fees?\b/i, name: 'Discount Fees' },
     { label: /\bservice\s+fees?\b/i, name: 'Service Fees' },

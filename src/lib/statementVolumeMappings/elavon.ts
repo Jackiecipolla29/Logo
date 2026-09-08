@@ -60,9 +60,14 @@ export const ELAVON: FamilyMapping = {
       because: 'What the merchant owes, not what they sold.',
     },
   ],
+  // MSC is Elavon's bundled total. Card Fees, Activity Fees and Other Fees are
+  // categories underneath it and are classified individually.
   feeLabels: [
+    { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
     { label: /\bmerchant\s+service\s+charge\b/i, name: 'Merchant Service Charge' },
     { label: /\bMSC\s+fee\b/i, name: 'MSC Fee' },
+  ],
+  categoryFeeLabels: [
     { label: /\bprocessing\s+fees?\b/i, name: 'Processing Fees' },
     { label: /\bcard\s+fees?\b/i, name: 'Card Fees' },
     { label: /\bactivity\s+fees?\b/i, name: 'Activity Fees' },

@@ -58,7 +58,19 @@ export interface FamilyMapping {
   preferredVolumeLabels: VolumeLabel[]
   secondaryVolumeLabels: VolumeLabel[]
   excludedVolumeLabels: ExcludedLabel[]
+  /**
+   * The statement's own grand total of fees, and nothing else. It is read for
+   * reconciliation and then hidden from the fee classifier, so a summary line
+   * cannot be counted again on top of the itemised fees beneath it.
+   */
   feeLabels: VolumeLabel[]
+  /**
+   * Category subtotals — "Processing Fees", "Discount Fees", "Card Fees". Used
+   * to reconcile a statement that prints no grand total, never consumed: each
+   * one still has to reach the classifier on its own so interchange, markup and
+   * other processing costs stay in separate buckets.
+   */
+  categoryFeeLabels?: VolumeLabel[]
   /** Where the statement states its transaction count, when it does. */
   transactionCountLabels: VolumeLabel[]
   /** The figure left after the statement's own deductions. */
@@ -180,5 +192,11 @@ export interface VolumeResolution {
   platform: ProcessorFamily | null
   /** Deductions that are not processing costs, with the reason. */
   excludedFees: Array<{ name: string; amount: number; because: string }>
+  /**
+   * Statement lines already consumed as summary totals. The fee sweep skips
+   * them — a "Fees $912.44" summary line read again alongside the itemised
+   * fees would double-count the merchant's cost.
+   */
+  consumedLines: string[]
   financials: NormalizedFinancials
 }

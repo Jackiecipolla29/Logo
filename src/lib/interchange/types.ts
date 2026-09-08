@@ -208,12 +208,22 @@ export interface InterchangeRow {
   method: ProcessingMethod
   transactions: number | null
   volume: number | null
-  /** Percentage component, e.g. 1.51 for 1.51%. */
+  /**
+   * The percentage the statement itself prints, e.g. 1.51 for 1.51%. Null when
+   * the statement gives only count, volume and fee — which is common, and is
+   * never a licence to invent one.
+   */
   ratePct: number | null
   perItem: number | null
-  /** What the statement says this line cost, or what we derived. */
+  /** What the statement says this line cost. */
   interchangeCost: number | null
-  /** Cost / volume as a percentage. */
+  /**
+   * Cost divided by volume. This is a DERIVED figure, not the official
+   * interchange rate, and must always be labelled as such wherever it is
+   * shown — a published rate and an arithmetic average are different claims.
+   */
+  derivedRatePct: number | null
+  /** Alias of derivedRatePct, kept for the ledger rollups. */
   effectiveRate: number | null
   /** Statement page the row was read from, when known. */
   page: number | null

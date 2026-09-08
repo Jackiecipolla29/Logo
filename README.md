@@ -130,6 +130,60 @@ be reclassified, and the quote updates immediately.
 Adding a processor means adding a module under `lib/statement/parsers/` that
 exports `matches(text)` and `parse(text)`, then listing it in `PARSERS`.
 
+### Interchange detail
+
+When a statement itemises interchange, **every row is preserved**. Visa,
+Mastercard, Discover and American Express are never collapsed into one generic
+"Interchange" number — `lib/interchange/` holds a per-brand program knowledge
+base that reads the processor's own abbreviation (`VI CPS RETAIL 2`, `MC WE
+CNP`, `AX OB CNP`) and puts a plain-English reading beside it without ever
+replacing the original wording.
+
+Two rules govern what the ledger is allowed to claim:
+
+- **A rate is only "the interchange rate" if the statement printed it.** Where a
+  statement gives count, volume and fee and nothing else — Worldpay's layout
+  does exactly this — the percentage is computed and labelled **derived**
+  (`rateProvenance: 'derived'`), shown with a `derived` tag in the UI. A
+  published rate and an arithmetic average are different claims.
+- **A processing method is only assigned when something supports it.**
+  `MC WORLD ELITE MERIT I` gets its card type from *World Elite* and its
+  acceptance from *Merit I*; `VS NON QUALIFIED CONSUMER CREDIT` gets a card type
+  and `method: 'unknown'`, because nothing in it says how the card was
+  presented. Unknown is a valid answer and is reported as one.
+
+Cost buckets stay separate through classification — `interchange`, `network`,
+`markup`, `transaction`, `monthly`, `other-processing`, `noncard`, `excluded` —
+and are never merged before they are classified. Worldpay's fee summary is the
+worked example: *Processing Fees 57.75* is the processor's markup, *Interchange
+Fees 540.88* is pass-through, *Other Fees 400.12* is everything else, and
+*Total Fees 998.75* is a summary line that is deliberately **not** read again on
+top of its own parts.
+
+Because interchange is identical on every processor, it is held constant on both
+sides of an interchange-plus comparison and never presented as a USCS saving.
+The headline saving is the difference in processor cost, and nothing else.
+
+### Processing volume
+
+"Amount Processed" does not mean the same thing to two processors, so
+`lib/statementVolumeMappings/` keeps a family-by-family dictionary of what each
+money field means, built from processor statement guides and real statement
+samples rather than from guesses. Fiserv is the clearest case:
+
+```
+Amount Submitted  $28,410.55   <- the merchant's card volume
+Fees                 $912.44
+Amount Processed  $27,498.11   <- already net of fees
+```
+
+Quoting on *Amount Processed* would overstate the effective rate. Each mapping
+names preferred, secondary and excluded labels, and the resolver reconciles
+`volume − deductions = net` against the statement's own arithmetic before
+trusting a match. A family with no verified mapping, or one whose arithmetic
+does not balance, produces no number — it raises **processing volume review
+required** and asks the agent to pick from the labelled candidates instead.
+
 ## The merchant PDF
 
 **Generate Merchant PDF** opens `/summary`, a standalone document — no sidebar,
@@ -144,9 +198,18 @@ on it.
 ## Tests
 
 `npm test` covers the parsing and classification logic — the part most likely to
-break quietly. Fixtures are two extractions of the same real QuickBooks
-statement, one per text-extraction layout, **redacted** of merchant name,
-address, and account number.
+break quietly. Fixtures are **redacted** of merchant name, address, and account
+number:
+
+| Fixture | What it pins down |
+|---|---|
+| `quickbooks-june-2026.txt` / `.pdfjs.txt` | The same real QuickBooks statement in both text-extraction layouts, and the ACH/check separation |
+| `interchange-plus-sample.txt` | A full nine-row interchange ledger, brand and card-mix rollups, and the processor-cost-only savings model |
+| `fiserv-interchange-plus.txt` | Real Fiserv interchange-plus structure: stated rates and per-items, `$`-prefixed amounts, and submitted vs. processed volume |
+| `worldpay-interchange-plus.txt` | Real Worldpay Integrated Payments structure: bare amounts with no currency symbol, no printed rate, and a fee summary that separates processing, interchange and other fees |
+
+The last two exist specifically so the interchange reader is held to real
+statement structures and not only to a fixture written to suit it.
 
 ## Differences from the mockup
 

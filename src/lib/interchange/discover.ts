@@ -25,7 +25,11 @@ export const DISCOVER_PROGRAMS: InterchangeProgram[] = [
   {
     name: 'Discover Consumer Credit',
     brand: 'discover',
-    aliases: [/\bDISC(OVER)?\s*CONSUMER\b/i, /\bDS\s*CONSUMER\b/i],
+    aliases: [
+      /\bDISC(OVER)?\s*CONSUMER\b/i,
+      /\bDS\s*CONSUMER\b/i,
+      /\bCONSUMER\s+CREDIT\b/i,
+    ],
     cardType: 'consumer-credit',
     funding: 'credit',
     issuer: 'consumer',
@@ -34,7 +38,13 @@ export const DISCOVER_PROGRAMS: InterchangeProgram[] = [
   {
     name: 'Discover Rewards',
     brand: 'discover',
-    aliases: [/\bDISC(OVER)?\s*REWARDS?\b/i, /\bDS\s*REWARDS?\b/i],
+    // Brand is resolved before program matching, so a bare "REWARDS" here can
+    // only ever be Discover. "DS PSL E-COMMERCE REWARDS" is the real case.
+    aliases: [
+      /\bDISC(OVER)?\s*REWARDS?\b/i,
+      /\bDS\s*REWARDS?\b/i,
+      /\bREWARDS?\b/i,
+    ],
     cardType: 'rewards',
     funding: 'credit',
     issuer: 'consumer',

@@ -159,7 +159,20 @@ export function interpret(description: string): Interpretation {
     }
   }
 
-  const method = statedMethod ?? match.program.method ?? 'unknown'
+  // A description can name two programs: one that fixes the card type and
+  // another that fixes the environment. "MC WORLD ELITE MERIT I" is World
+  // Elite for the card and Merit I for how it was accepted, and the card
+  // program wins the type while the environment program supplies the method.
+  const methodFromOtherProgram = (): ProcessingMethod | null => {
+    for (const program of PROGRAMS_BY_BRAND[match.brand]) {
+      if (!program.method || program === match.program) continue
+      if (program.aliases.some((a) => a.test(description))) return program.method
+    }
+    return null
+  }
+
+  const inheritedMethod = match.program.method ?? methodFromOtherProgram()
+  const method = statedMethod ?? inheritedMethod ?? 'unknown'
   return {
     brand: match.brand,
     programName: match.program.name,
@@ -168,7 +181,7 @@ export function interpret(description: string): Interpretation {
     typeProvenance: 'mapped',
     methodProvenance: statedMethod
       ? 'stated'
-      : match.program.method
+      : inheritedMethod
         ? 'mapped'
         : 'unknown',
     reference: match.program.reference,

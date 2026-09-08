@@ -131,6 +131,7 @@ function findLabel(
   lines: string[],
   labels: VolumeLabel[],
   read: (line: string, label: RegExp) => number | null = readOnLine,
+  consumed?: string[],
 ): FieldReading | null {
   for (const candidate of labels) {
     for (let i = 0; i < lines.length; i++) {
@@ -139,6 +140,7 @@ function findLabel(
       if (candidate.section && !candidate.section.test(sectionAt(lines, i))) {
         continue
       }
+      consumed?.push(lines[i])
       return { name: candidate.name, amount }
     }
   }
@@ -232,7 +234,13 @@ export function resolveVolume(lines: string[]): VolumeResolution {
 
   const passThrough = findLabel(lines, usable.passThroughFeeLabels)
 
-  const fees = findLabel(lines, usable.feeLabels)
+  const consumedLines: string[] = []
+  // The grand total is consumed so it cannot be billed twice. A category
+  // subtotal is only a fallback for reconciliation and stays visible to the
+  // classifier.
+  const fees =
+    findLabel(lines, usable.feeLabels, readOnLine, consumedLines) ??
+    findLabel(lines, usable.categoryFeeLabels ?? [], readOnLine)
   const count = findLabel(lines, usable.transactionCountLabels, readCountOnLine)
   const netProcessed = findLabel(lines, usable.netProcessedLabels)
   const funded = findLabel(lines, usable.fundedLabels)
@@ -287,6 +295,7 @@ export function resolveVolume(lines: string[]): VolumeResolution {
       excluded,
       candidates,
       excludedFees,
+      consumedLines,
       needsConfirmation: true,
       confirmationPrompt: brand.confirmationPrompt ?? null,
       platform: platform?.family ?? null,
@@ -309,6 +318,7 @@ export function resolveVolume(lines: string[]): VolumeResolution {
       excluded,
       candidates,
       excludedFees,
+      consumedLines,
       needsConfirmation: true,
       confirmationPrompt: brand.confirmationPrompt ?? null,
       platform: platform?.family ?? null,
@@ -364,6 +374,7 @@ export function resolveVolume(lines: string[]): VolumeResolution {
     excluded,
     candidates,
     excludedFees,
+    consumedLines,
     needsConfirmation,
     confirmationPrompt: needsConfirmation
       ? (brand.confirmationPrompt ?? null)

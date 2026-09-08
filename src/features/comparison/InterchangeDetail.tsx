@@ -56,7 +56,19 @@ function Row({ row }: { row: InterchangeRow }) {
         {row.volume !== null ? money(row.volume) : '—'}
       </td>
       <td className={cx(styles.r, styles.mono)}>
-        {row.ratePct !== null ? percent(row.ratePct) : '—'}
+        {row.ratePct !== null ? (
+          percent(row.ratePct)
+        ) : row.derivedRatePct !== null ? (
+          // The statement gave count, volume and fee but no rate. Showing the
+          // arithmetic is useful; passing it off as the published interchange
+          // rate would not be.
+          <span className={styles.derived} title="Fee ÷ volume — not the published interchange rate">
+            {percent(row.derivedRatePct)}
+            <span className={styles.derivedTag}>derived</span>
+          </span>
+        ) : (
+          '—'
+        )}
       </td>
       <td className={cx(styles.r, styles.mono)}>
         {row.perItem !== null ? money(row.perItem) : '—'}
@@ -144,8 +156,11 @@ export function InterchangeDetail({
                 <span className={styles.statValue}>
                   {money(brand.interchange)}
                 </span>
-                <span className={styles.statLabel}>
-                  Interchange · {percent(brand.effectiveRate)}
+                <span
+                  className={styles.statLabel}
+                  title="Total interchange ÷ total volume for this brand — an average across its programs, not a published rate."
+                >
+                  Interchange · avg {percent(brand.effectiveRate)}
                 </span>
               </span>
             </button>

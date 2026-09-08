@@ -24,7 +24,7 @@ function barWidth(value: number, max: number): string {
  * without knowing the industry's vocabulary.
  */
 export function MerchantSummary() {
-  const { contact, totals, offer, statementTotals, parsedStatement } =
+  const { contact, totals, offer, statementTotals, parsedStatement, rep } =
     useProposal()
   const navigate = useNavigate()
 
@@ -258,7 +258,25 @@ export function MerchantSummary() {
             </div>
             <div className={styles.footerContact}>
               <b>US Card Solutions</b>
-              Prepared by your account representative
+              {rep.name.trim() ? (
+                <>
+                  {rep.name.trim()}
+                  {rep.phone.trim() ? (
+                    <>
+                      <br />
+                      {rep.phone.trim()}
+                    </>
+                  ) : null}
+                  {rep.email.trim() ? (
+                    <>
+                      <br />
+                      {rep.email.trim()}
+                    </>
+                  ) : null}
+                </>
+              ) : (
+                'Prepared by your account representative'
+              )}
             </div>
           </footer>
         </div>

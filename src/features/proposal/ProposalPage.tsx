@@ -11,7 +11,7 @@ import { StatementSection } from './StatementSection'
 import styles from './ProposalPage.module.css'
 
 export function ProposalPage() {
-  const { saveDraft, totals } = useProposal()
+  const { saveDraft, totals, startNewProposal } = useProposal()
   const navigate = useNavigate()
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const timerRef = useRef<number | null>(null)
@@ -64,6 +64,7 @@ export function ProposalPage() {
 
       <div className={styles.actions} data-print="hide">
         {savedAt ? <span className={styles.saveNotice}>{savedAt}</span> : null}
+        <Button onClick={startNewProposal}>Start new</Button>
         <Button onClick={handleSave}>Save Draft</Button>
         <Button primary onClick={openSummary} disabled={!totals.volume}>
           Generate Merchant PDF

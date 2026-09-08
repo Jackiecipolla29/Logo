@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -41,11 +42,17 @@ import {
   type StatementTotals,
 } from '../lib/statement'
 import {
+  clearDraft,
+  loadDraft,
+  loadRep,
   loadSavedProposals,
   newProposalId,
+  persistDraft,
+  persistRep,
   persistSavedProposals,
   type ContactInput,
   type ProposalSnapshot,
+  type RepDetails,
   type SavedProposal,
 } from '../lib/storage'
 
@@ -89,6 +96,17 @@ interface ProposalContextValue {
   analysisApplied: boolean
   selectStatementFile: (file: File | null) => Promise<void>
 
+  /** Whether the statement figures are on screen. Lives here so it survives
+   *  navigating between pages. */
+  manualOpen: boolean
+  setManualOpen: (open: boolean) => void
+
+  rep: RepDetails
+  setRepField: (field: keyof RepDetails, value: string) => void
+
+  /** Clears the working proposal and its saved draft. */
+  startNewProposal: () => void
+
   worksheet: WorksheetState
   setWorksheetVolume: (field: keyof WorksheetVolumes, value: string) => void
   setWorksheetRowValue: (
@@ -109,27 +127,65 @@ interface ProposalContextValue {
 const ProposalContext = createContext<ProposalContextValue | null>(null)
 
 export function ProposalProvider({ children }: { children: ReactNode }) {
-  const [contact, setContact] = useState<ContactInput>(EMPTY_CONTACT)
-  const [statement, setStatement] = useState<StatementInput>(EMPTY_STATEMENT)
-  const [offer, setOffer] = useState<OfferInput>(EMPTY_OFFER)
+  // A reload should never cost the rep their work, so the proposal in progress
+  // is rehydrated from the persisted draft.
+  const draft = useRef<ProposalSnapshot | null>(loadDraft()).current
+
+  const [contact, setContact] = useState<ContactInput>(
+    draft?.contact ?? EMPTY_CONTACT,
+  )
+  const [statement, setStatement] = useState<StatementInput>(
+    draft?.statement ?? EMPTY_STATEMENT,
+  )
+  const [offer, setOffer] = useState<OfferInput>(draft?.offer ?? EMPTY_OFFER)
   const [costBasis, setCostBasis] = useState<CostBasis>(loadCostBasis)
+  const [rep, setRep] = useState<RepDetails>(loadRep)
 
   const [statementFile, setStatementFile] = useState<File | null>(null)
   const [analysisStatus, setAnalysisStatus] = useState<AnalysisStatus>('idle')
   const [analysisError, setAnalysisError] = useState<string | null>(null)
   const [parsedStatement, setParsedStatement] = useState<ParsedStatement | null>(
-    null,
+    draft?.parsedStatement ?? null,
   )
-  const [feeOverrides, setFeeOverrides] = useState<FeeOverrides>({})
-  const [analysisApplied, setAnalysisApplied] = useState(false)
+  const [feeOverrides, setFeeOverrides] = useState<FeeOverrides>(
+    draft?.feeOverrides ?? {},
+  )
+  const [analysisApplied, setAnalysisApplied] = useState(
+    Boolean(draft?.parsedStatement),
+  )
+  // Open unless a parsed statement is already showing the same figures.
+  const [manualOpen, setManualOpen] = useState(!draft?.parsedStatement)
   /** Identifies the in-flight parse, so a superseded one cannot apply. */
   const parseToken = useRef(0)
 
   const [worksheet, setWorksheet] = useState<WorksheetState>(
-    createWorksheetState,
+    () => draft?.worksheet ?? createWorksheetState(),
   )
   const [savedProposals, setSavedProposals] =
     useState<SavedProposal[]>(loadSavedProposals)
+
+  // Persist the working proposal on every change. Cheap enough at this size,
+  // and it means a reload or a closed tab costs nothing.
+  useEffect(() => {
+    persistDraft({
+      contact,
+      statement,
+      offer,
+      worksheet,
+      parsedStatement,
+      feeOverrides,
+    })
+  }, [contact, statement, offer, worksheet, parsedStatement, feeOverrides])
+
+  const setRepField = useCallback(
+    (field: keyof RepDetails, value: string) =>
+      setRep((prev) => {
+        const next = { ...prev, [field]: value }
+        persistRep(next)
+        return next
+      }),
+    [],
+  )
 
   const setContactField = useCallback(
     (field: keyof ContactInput, value: string) =>
@@ -247,6 +303,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
 
       if (!file) {
         setAnalysisStatus('idle')
+        setManualOpen(true)
         return
       }
 
@@ -258,6 +315,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
         if (token !== parseToken.current) return
         setParsedStatement(parsed)
         applyParsed(parsed, {})
+        setManualOpen(false)
         setAnalysisStatus('ready')
       } catch (err) {
         if (token !== parseToken.current) return
@@ -335,7 +393,14 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const saveDraft = useCallback(() => {
-    const snapshot: ProposalSnapshot = { contact, statement, offer, worksheet }
+    const snapshot: ProposalSnapshot = {
+      contact,
+      statement,
+      offer,
+      worksheet,
+      parsedStatement,
+      feeOverrides,
+    }
     const record: SavedProposal = {
       ...snapshot,
       id: newProposalId(),
@@ -349,6 +414,8 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     statement,
     offer,
     worksheet,
+    parsedStatement,
+    feeOverrides,
     totals.savings,
     savedProposals,
     updateSaved,
@@ -364,14 +431,31 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
       setWorksheet(record.worksheet)
       parseToken.current++
       setStatementFile(null)
-      setParsedStatement(null)
-      setAnalysisStatus('idle')
+      setParsedStatement(record.parsedStatement ?? null)
+      setAnalysisStatus(record.parsedStatement ? 'ready' : 'idle')
       setAnalysisError(null)
-      setFeeOverrides({})
-      setAnalysisApplied(false)
+      setFeeOverrides(record.feeOverrides ?? {})
+      setAnalysisApplied(Boolean(record.parsedStatement))
+      setManualOpen(!record.parsedStatement)
     },
     [savedProposals],
   )
+
+  const startNewProposal = useCallback(() => {
+    parseToken.current++
+    setContact(EMPTY_CONTACT)
+    setStatement(EMPTY_STATEMENT)
+    setOffer(EMPTY_OFFER)
+    setWorksheet(createWorksheetState())
+    setStatementFile(null)
+    setParsedStatement(null)
+    setFeeOverrides({})
+    setAnalysisApplied(false)
+    setAnalysisStatus('idle')
+    setAnalysisError(null)
+    setManualOpen(true)
+    clearDraft()
+  }, [])
 
   const deleteProposal = useCallback(
     (id: string) => updateSaved(savedProposals.filter((p) => p.id !== id)),
@@ -400,6 +484,11 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     setFeeCategory,
     analysisApplied,
     selectStatementFile,
+    manualOpen,
+    setManualOpen,
+    rep,
+    setRepField,
+    startNewProposal,
     worksheet,
     setWorksheetVolume,
     setWorksheetRowValue,

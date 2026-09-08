@@ -23,13 +23,9 @@ export function StatementSection() {
     selectStatementFile,
     analysisStatus,
     analysisError,
+    manualOpen,
+    setManualOpen,
   } = useProposal()
-  // Open by default on a blank proposal — manual entry is the only way in
-  // until statement parsing exists. Stays collapsed when a saved proposal
-  // is loaded with values already present.
-  const [manualOpen, setManualOpen] = useState(
-    () => !statement.volume && !statement.fees && !statement.txns,
-  )
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -81,7 +77,7 @@ export function StatementSection() {
           </div>
         </div>
         <div className={styles.statementActions}>
-          <Button variant="small" onClick={() => setManualOpen((v) => !v)}>
+          <Button variant="small" onClick={() => setManualOpen(!manualOpen)}>
             {manualOpen ? 'Hide manual entry' : 'Enter manually'}
           </Button>
           <Button

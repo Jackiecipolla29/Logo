@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
@@ -17,6 +18,8 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 export function SavedProposalsPage() {
   const { savedProposals, loadProposal, deleteProposal } = useProposal()
   const navigate = useNavigate()
+  /** Id awaiting a second click — deleting a proposal has no undo. */
+  const [confirming, setConfirming] = useState<string | null>(null)
 
   const handleOpen = (id: string) => {
     loadProposal(id)
@@ -72,12 +75,33 @@ export function SavedProposalsPage() {
                     <span>Monthly Savings</span>
                   </div>
                   <div className={styles.itemActions}>
-                    <Button
-                      variant="small"
-                      onClick={() => deleteProposal(proposal.id)}
-                    >
-                      Delete
-                    </Button>
+                    {confirming === proposal.id ? (
+                      <>
+                        <Button
+                          variant="small"
+                          onClick={() => setConfirming(null)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          variant="small"
+                          className={styles.danger}
+                          onClick={() => {
+                            deleteProposal(proposal.id)
+                            setConfirming(null)
+                          }}
+                        >
+                          Delete for good
+                        </Button>
+                      </>
+                    ) : (
+                      <Button
+                        variant="small"
+                        onClick={() => setConfirming(proposal.id)}
+                      >
+                        Delete
+                      </Button>
+                    )}
                     <Button
                       variant="small"
                       primary

@@ -85,3 +85,14 @@
     justify-content: space-between;
   }
 }
+
+/* Second click on a delete — deleting a proposal cannot be undone. */
+.danger {
+  border-color: #d99a9a;
+  color: #a13030;
+}
+
+.danger:hover {
+  border-color: #a13030;
+  background: #fdf0f0;
+}

@@ -1,0 +1,10 @@
+# The app is a single-page React Router build, so every path has to be served
+# index.html rather than 404ing — /summary and /comparison are client routes.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -39,14 +39,24 @@ export function VolumeVerification({
   onPickCandidate,
 }: {
   volume: VolumeResolution
-  /** Card-only fees from the fee analysis, when the volume block found none. */
+  /** Card-only fees as classified from the fee detail. */
   fallbackFees: number | null
   confirmed: boolean
   onConfirm: () => void
   onPickCandidate: (amount: number, name: string) => void
 }) {
   const review = volume.confidence === 'review-required' && !confirmed
-  const fees = volume.financials.processingFees ?? fallbackFees
+  const stated = volume.financials.processingFees
+  const itemised = fallbackFees
+  // Every rate in the app is built from the fees we could actually classify,
+  // so that is the figure the effective rate has to be quoted on. Where the
+  // statement's own total is higher, the difference is fees it summarised but
+  // did not itemise where we could read them — shown, never absorbed.
+  const fees = itemised ?? stated
+  const unitemised =
+    stated !== null && itemised !== null && stated - itemised > 0.01
+      ? stated - itemised
+      : null
   const rate =
     volume.processingVolume && fees
       ? (fees / volume.processingVolume) * 100
@@ -92,11 +102,23 @@ export function VolumeVerification({
           <div className={styles.row}>
             <span className={styles.label}>Processing fees</span>
             <span className={styles.foundAs}>
-              {volume.financials.processingFees !== null
-                ? 'Read from the statement summary'
-                : 'Summed from the fee detail'}
+              {itemised !== null
+                ? 'Classified from the fee detail'
+                : 'Read from the statement summary'}
             </span>
             <span className={styles.value}>{money(fees)}</span>
+          </div>
+        ) : null}
+
+        {unitemised !== null ? (
+          <div className={styles.row}>
+            <span className={styles.label}>Statement fee total</span>
+            <span className={styles.foundAs}>
+              {money(unitemised)} more than we could itemise
+            </span>
+            <span className={cx(styles.value, styles.missing)}>
+              {money(stated!)}
+            </span>
           </div>
         ) : null}
 
@@ -140,7 +162,8 @@ export function VolumeVerification({
           <div className={styles.row}>
             <span className={styles.label}>Current effective rate</span>
             <span className={styles.foundAs}>
-              Fees ÷ processing volume
+              {itemised !== null ? 'Classified fees' : 'Statement fees'} ÷
+              processing volume
             </span>
             <span className={styles.value}>{percent(rate)}</span>
           </div>
@@ -208,6 +231,15 @@ export function VolumeVerification({
       {confirmed ? (
         <div className={styles.math}>
           <Check /> Confirmed by the agent.
+        </div>
+      ) : null}
+
+      {unitemised !== null ? (
+        <div className={styles.reviewNote}>
+          The statement's own fee total is {money(stated!)}, but only{' '}
+          {money(itemised!)} could be itemised and sorted into cost buckets. The
+          quote is built on what was itemised — check the paper statement for
+          the remaining {money(unitemised)} before sending it.
         </div>
       ) : null}
 

@@ -229,12 +229,27 @@ export function parse(text: string): ParsedStatement {
     )
   }
 
+  // Interchange usually sits in its own section rather than the fee table, so
+  // it has to join the fee total before that total is checked against the
+  // statement's — otherwise every itemised-interchange statement looks short.
+  const interchangeInFees = fees.some((f) => f.bucket === 'interchange')
+  const ledgerInterchange = interchange.rows.reduce(
+    (sum, r) => sum + (r.interchangeCost ?? 0),
+    0,
+  )
+  const parsedFees =
+    fees.reduce((sum, f) => sum + f.amount, 0) +
+    (interchangeInFees ? 0 : ledgerInterchange)
+
   warnings.push(
     ...reconcile(
       volumes.reduce((sum, v) => sum + v.amount, 0),
-      fees.reduce((sum, f) => sum + f.amount, 0),
+      parsedFees,
       statedGrossVolume,
-      statedTotalFees,
+      // Several families print their fee total under a label the generic
+      // pattern does not catch — "Fees" on Fiserv. The family mapping already
+      // found it, so use that rather than skipping the check.
+      statedTotalFees ?? volume.financials.processingFees ?? undefined,
     ),
   )
 

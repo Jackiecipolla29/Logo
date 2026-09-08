@@ -489,12 +489,22 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
 }
 
 /* ---------- optional analysis pages ---------- */
 .pageBreak {
   break-before: page;
   page-break-before: always;
+  /*
+   * These pages run continuously inside one sheet on screen, where a print
+   * page break does nothing — without a visible boundary the analysis title
+   * butts straight up against the footer above it. Printing gets the real
+   * break instead, so the rule and the gap come back off.
+   */
+  margin-top: 40px;
+  padding-top: 34px;
+  border-top: 1px solid var(--line);
 }
 
 .pageTitle {
@@ -705,5 +715,95 @@
 @media (max-width: 820px) {
   .mixGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+/*
+ * Print overrides, last in the file on purpose: a media query adds no
+ * specificity, so anything defined below an earlier @media print block would
+ * simply win over it on paper.
+ */
+@media print {
+  /*
+   * A Letter page is 816 CSS px wide, just under the 820px phone breakpoint,
+   * so without this the projection tiles print stacked in a column and page
+   * one loses its whole lower half to white space.
+   */
+  .projection {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .terms,
+  .scopeSplit {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .body,
+  .masthead {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  /* The real page break separates these; the on-screen rule would print as a
+     stray line across the top of every analysis page. */
+  .pageBreak {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /*
+   * Page one has to carry the whole savings story and its footer. On screen
+   * there is room to breathe; on Letter the same rhythm runs about 120px long
+   * and pushes the footer onto a page of its own. Tightening the vertical
+   * spacing — not the type — brings it back under.
+   */
+  .headline {
+    padding-top: 8px;
+  }
+
+  .headlineFigure {
+    font-size: 48px;
+    margin-top: 6px;
+  }
+
+  .bars {
+    margin-top: 14px;
+  }
+
+  .bar {
+    margin-bottom: 12px;
+  }
+
+  .projection {
+    margin-top: 14px;
+  }
+
+  .tile {
+    padding: 13px 15px;
+  }
+
+  .section {
+    margin-top: 20px;
+  }
+
+  .sectionTitle {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .explainer {
+    margin-top: 12px;
+  }
+
+  .footer {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  /* Three lines instead of five on a full-width page — the note is the same
+     text, and the height it saves is what keeps it off a page of its own. */
+  .footerNote {
+    max-width: 64ch;
   }
 }

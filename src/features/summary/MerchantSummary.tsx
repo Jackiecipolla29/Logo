@@ -283,6 +283,23 @@ export function MerchantSummary() {
             </section>
           ) : null}
 
+
+          {hasInterchange && pdfOptions.includeCardMix && interchangeLedger ? (
+            <CardMixPage ledger={interchangeLedger} />
+          ) : null}
+
+          {hasInterchange &&
+          pdfOptions.includeFullInterchange &&
+          interchangeLedger ? (
+            <FullInterchangePage ledger={interchangeLedger} />
+          ) : null}
+
+          {/*
+            Last in the document, after any analysis pages. The disclaimer has
+            to close the whole thing — printed between page one and the card
+            mix analysis it reads as if it only covers the savings page, and it
+            pushes itself onto a page of its own.
+          */}
           <footer className={styles.footer}>
             <div className={styles.footerNote}>
               Savings are calculated from the card processing volume, fees, and
@@ -314,16 +331,6 @@ export function MerchantSummary() {
               )}
             </div>
           </footer>
-
-          {hasInterchange && pdfOptions.includeCardMix && interchangeLedger ? (
-            <CardMixPage ledger={interchangeLedger} />
-          ) : null}
-
-          {hasInterchange &&
-          pdfOptions.includeFullInterchange &&
-          interchangeLedger ? (
-            <FullInterchangePage ledger={interchangeLedger} />
-          ) : null}
         </div>
       </article>
     </div>

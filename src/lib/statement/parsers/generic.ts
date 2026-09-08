@@ -6,6 +6,8 @@ import {
   isOneTime,
 } from '../classify'
 import { parseInterchangeRows } from '../interchangeRows'
+import { money } from '../../format'
+import { resolveVolume } from '../../statementVolumeMappings'
 import type { FeeLine, ParsedStatement, VolumeLine } from '../types'
 import {
   MONEY,
@@ -19,10 +21,6 @@ import {
   type RawAmount,
 } from './shared'
 
-const TOTAL_VOLUME_RE = new RegExp(
-  String.raw`\b(amount processed|total volume|gross (?:sales|volume|transaction amount)|net sales|total sales)\b[^\d$]*(${MONEY})`,
-  'i',
-)
 const TOTAL_FEES_RE = new RegExp(
   String.raw`\b(total fees(?: charged)?|fees charged|total deductions|total discount)\b[^\d$]*(${MONEY})`,
   'i',
@@ -70,23 +68,25 @@ export function parse(text: string): ParsedStatement {
   const lines = normalizeLines(text)
   const warnings: string[] = []
   const rawAmounts: RawAmount[] = []
+
+  // Which field is the merchant's processing volume differs by processor, and
+  // several print a headline that is already net of fees. Choosing wrong
+  // understates volume and inflates every rate the app reports.
+  const volume = resolveVolume(lines)
+  let statedGrossVolume: number | undefined =
+    volume.processingVolume ?? undefined
   // Interchange detail is read first so its rows cannot be picked up a second
   // time as deposits or fees.
   const interchange = parseInterchangeRows(text)
   const volumes: VolumeLine[] = []
   const fees: FeeLine[] = []
 
-  let statedGrossVolume: number | undefined
   let statedTotalFees: number | undefined
   let statedTxns: number | undefined
 
   for (const line of lines) {
     if (interchange.consumed.has(line)) continue
 
-    if (statedGrossVolume === undefined) {
-      const m = TOTAL_VOLUME_RE.exec(line)
-      if (m) statedGrossVolume = plainMoney(m[2])
-    }
     if (statedTotalFees === undefined) {
       const m = TOTAL_FEES_RE.exec(line)
       if (m) statedTotalFees = plainMoney(m[2])
@@ -234,8 +234,19 @@ export function parse(text: string): ParsedStatement {
     warnings.push('Nothing could be read from this file. Enter the values manually.')
   }
 
+  if (volume.reviewReason) warnings.push(volume.reviewReason)
+  for (const skipped of volume.excluded) {
+    warnings.push(
+      `Ignored "${skipped.name}" (${money(skipped.amount)}) as volume — ${skipped.because}`,
+    )
+  }
+
   return {
-    processor: 'Unrecognized format',
+    processor:
+      volume.family !== 'generic'
+        ? volume.familyName
+        : 'Unrecognized format',
+    volume,
     volumes,
     fees,
     statedGrossVolume,

@@ -4,6 +4,7 @@ import { money, percent } from '../../lib/format'
 import type { FeeCategory } from '../../lib/statement'
 import { useProposal } from '../../state/ProposalContext'
 import { cx } from '../../lib/cx'
+import { VolumeVerification } from './VolumeVerification'
 import styles from './StatementReview.module.css'
 
 const CATEGORIES: Array<{ value: FeeCategory; label: string; title: string }> = [
@@ -59,11 +60,22 @@ export function StatementReview() {
         </button>
       </div>
 
-      {parsedStatement.warnings.map((w) => (
-        <Callout key={w} tone="advisory">
-          {w}
-        </Callout>
-      ))}
+      {/* Where the numbers came from, before anything reaches a merchant. */}
+      {parsedStatement.volume ? (
+        <VolumeVerification
+          volume={parsedStatement.volume}
+          fallbackFees={t.cardFees || null}
+        />
+      ) : null}
+
+      {parsedStatement.warnings
+        .filter((w) => !parsedStatement.volume || !w.startsWith('Ignored "'))
+        .filter((w) => w !== parsedStatement.volume?.reviewReason)
+        .map((w) => (
+          <Callout key={w} tone="advisory">
+            {w}
+          </Callout>
+        ))}
 
       {t.oneTimeAdjustments !== 0 ? (
         <Callout tone="warning">

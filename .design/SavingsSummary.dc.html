@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=Fragment+Mono&display=swap">
+  <style>
+    body { margin: 0; font-family: "Archivo", Arial, sans-serif; background: #f4f5f6; color: #040404; font-size: 14px; line-height: 1.5; }
+    a { color: #2493ea; text-decoration: none; }
+    a:hover { color: #1b76bd; }
+    .k { font-family: "Fragment Mono", monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #9a9ea4; }
+    .card { background: #ffffff; border: 1px solid #e7e8ea; border-radius: 12px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05); }
+    .mono { font-family: "Fragment Mono", monospace; font-variant-numeric: tabular-nums; }
+    h1 { margin: 0; font-size: 27px; font-weight: 500; letter-spacing: -.025em; font-variation-settings: "wdth" 112; }
+    .sub { margin: 7px 0 0; color: #6d7178; font-size: 13px; max-width: 620px; }
+    .tabs { display: flex; gap: 2px; border-bottom: 1px solid #d9dbde; margin-bottom: 18px; }
+    .tab { padding: 12px 16px; font-family: "Fragment Mono", monospace; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: #6d7178; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tab.on { color: #040404; border-bottom-color: #2493ea; }
+    .kpi { background: #ffffff; border: 1px solid #e7e8ea; border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05); }
+    .kpi span { display: block; font-family: "Fragment Mono", monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #9a9ea4; margin-bottom: 7px; }
+    .kpi b { font-size: 22px; font-weight: 500; letter-spacing: -.04em; font-variation-settings: "wdth" 96; font-variant-numeric: tabular-nums; }
+    .kpi.blue { border-color: rgba(36,147,234,.45); background: linear-gradient(180deg, #eaf5fe, #ffffff 75%); }
+    .kpi.blue b { color: #2493ea; }
+  </style>
+</helmet>
+<div style="width: 1110px; background: #f4f5f6; padding: 32px 36px 40px; display: flex; flex-direction: column; gap: 0;">
+
+  <div style="margin-bottom: 20px;">
+    <h1>Detailed Pricing Comparison</h1>
+    <p class="sub">Where the merchant's processing cost actually goes — and which part of it a USCS proposal can change.</p>
+  </div>
+
+  <div class="card" style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; border-radius: 11px; padding: 13px 16px; margin-bottom: 14px; box-shadow: none;">
+    <span class="k">Current pricing model</span>
+    <span style="font-size: 13.5px; font-weight: 500; letter-spacing: .02em; font-variation-settings: 'wdth' 110;">Interchange Plus</span>
+    <span style="font-size: 11.5px; color: #6d7178;">Interchange is itemised by card program with the markup billed separately.</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on">Savings summary</div>
+    <div class="tab">Interchange detail <span style="color:#9a9ea4">9</span></div>
+    <div class="tab">Fee detail <span style="color:#9a9ea4">7</span></div>
+    <div class="tab">Rate worksheet</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px;">
+    <div class="kpi"><span>Current monthly cost</span><b>$4,413.64</b></div>
+    <div class="kpi"><span>Proposed USCS cost</span><b>$4,011.91</b></div>
+    <div class="kpi blue"><span>Monthly savings</span><b>$401.73</b></div>
+    <div class="kpi"><span>Annual savings</span><b>$4,820.71</b></div>
+  </div>
+
+  <div class="card" style="padding: 20px 22px;">
+    <div class="k" style="color:#6d7178; font-size:9.5px; margin-bottom:16px;">Same card cost, different processor cost</div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: center;">
+        <span style="font-size: 12.5px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; font-variation-settings: 'wdth' 110;">Current processor</span>
+        <div style="display: flex; height: 38px; border-radius: 8px; overflow: hidden; background: #f1f2f4; gap: 2px;">
+          <div style="width: 75.5%; background: #2c3037; color: #ffffff; display: flex; align-items: center; padding: 0 11px; font-family: 'Fragment Mono', monospace; font-size: 9.5px; letter-spacing: .1em;">$3,333.69</div>
+          <div style="width: 24.5%; background: #2493ea; color: #ffffff; display: flex; align-items: center; padding: 0 11px; font-family: 'Fragment Mono', monospace; font-size: 9.5px; letter-spacing: .1em;">$1,079.95</div>
+        </div>
+        <span class="mono" style="font-size: 14px; text-align: right;">$4,413.64</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: center;">
+        <span style="font-size: 12.5px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; font-variation-settings: 'wdth' 110;">US Card Solutions</span>
+        <div style="display: flex; height: 38px; border-radius: 8px; overflow: hidden; background: #f1f2f4; gap: 2px;">
+          <div style="width: 75.5%; background: #2c3037; color: #ffffff; display: flex; align-items: center; padding: 0 11px; font-family: 'Fragment Mono', monospace; font-size: 9.5px; letter-spacing: .1em;">$3,333.69</div>
+          <div style="width: 15.4%; background: #7fc3f4; color: #08314f; display: flex; align-items: center; padding: 0 11px; font-family: 'Fragment Mono', monospace; font-size: 9.5px; letter-spacing: .1em;">$678.22</div>
+        </div>
+        <span class="mono" style="font-size: 14px; text-align: right;">$4,011.91</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e7e8ea;">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #6d7178;"><span style="width:11px;height:11px;border-radius:3px;background:#2c3037;"></span>Card cost — interchange and network fees, unchanged</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #6d7178;"><span style="width:11px;height:11px;border-radius:3px;background:#2493ea;"></span>Processor cost — the part that changes</span>
+    </div>
+
+    <div style="margin-top: 16px; border: 1px solid #c8e3f8; background: #eaf5fe; border-radius: 11px; padding: 15px 17px; font-size: 12.5px; line-height: 1.65; color: #2c3037;">
+      The card networks take <b style="color:#040404;">$3,333.69</b> either way. The difference is entirely processor pricing: <b style="color:#040404;">$1,079.95</b> today at 0.49% of volume, against <b style="color:#040404;">$678.22</b> at 0.31% with USCS — a saving of <b style="color:#040404;">$401.73</b> a month.
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-top: 14px;">
+    <div class="kpi"><span>Monthly savings</span><b>$401.73</b></div>
+    <div class="kpi"><span>Annual savings</span><b>$4,820.71</b></div>
+    <div class="kpi"><span>3 year savings</span><b>$14,462.14</b></div>
+    <div class="kpi"><span>5 year savings</span><b>$24,103.56</b></div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

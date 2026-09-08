@@ -1,14 +1,22 @@
 {
+  "pages": [
+    { "id": "page-1", "name": "The app today" },
+    { "id": "page-2", "name": "Open directions" }
+  ],
   "artboards": [
-    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 1340, "h": 1790, "title": "New Cost Proposal — today" },
-    { "file": "MerchantPDF.dc.html", "x": 1440, "y": 0, "w": 800, "h": 1440, "title": "Merchant PDF — today", "print": "flow" },
-    { "file": "DirectionA.dc.html", "x": 0, "y": 1930, "w": 700, "h": 930 },
-    { "file": "DirectionB.dc.html", "x": 800, "y": 1930, "w": 700, "h": 930 },
-    { "file": "DirectionC.dc.html", "x": 1600, "y": 1930, "w": 700, "h": 930 }
+    { "file": "Main.dc.html", "page": "page-1", "x": 0, "y": 0, "w": 1340, "h": 1790, "title": "New Cost Proposal" },
+    { "file": "MerchantPDF.dc.html", "page": "page-1", "x": 1440, "y": 0, "w": 800, "h": 1440, "title": "Merchant PDF — page 1", "print": "flow" },
+    { "file": "SavingsSummary.dc.html", "page": "page-1", "x": 0, "y": 1930, "w": 1110, "h": 820, "title": "Comparison — Savings summary" },
+    { "file": "FeeDetail.dc.html", "page": "page-1", "x": 1210, "y": 1930, "w": 1110, "h": 960, "title": "Comparison — Fee detail" },
+    { "file": "InterchangeDetail.dc.html", "page": "page-1", "x": 0, "y": 3030, "w": 1110, "h": 1160, "title": "Comparison — Interchange detail" },
+    { "file": "DirectionA.dc.html", "page": "page-2", "x": 0, "y": 0, "w": 700, "h": 930 },
+    { "file": "DirectionB.dc.html", "page": "page-2", "x": 800, "y": 0, "w": 700, "h": 930 },
+    { "file": "DirectionC.dc.html", "page": "page-2", "x": 1600, "y": 0, "w": 700, "h": 930 }
   ],
   "annotations": [
-    { "id": "intro", "x": 0, "y": -190, "w": 700, "text": "Top row is the app as it stands today, rebuilt from the real component source — edit these directly to change the product.\n\nBottom row is three directions to react to. Nothing is decided; tell me which one to take further and I'll build it out properly." },
-    { "id": "dir-note", "x": 0, "y": 1810, "w": 700, "text": "Three directions — each changes a different thing. Pick one, mix them, or tell me none of these are it." }
+    { "id": "intro", "page": "page-1", "x": 0, "y": -200, "w": 760, "text": "The app as it stands, rebuilt from the real component source — edit any of these to change the product.\n\nThe three comparison screens are the new work: interchange kept row by row, and savings that come from processor markup rather than from pretending USCS can discount Visa." },
+    { "id": "ic-note", "page": "page-1", "x": 0, "y": 2900, "w": 760, "text": "Interchange detail — every program the statement listed, with the processor's own wording kept above the USCS reading. Signature Preferred and World Elite carry no processing method because nothing in those names supports one." },
+    { "id": "dir-note", "page": "page-2", "x": 0, "y": -140, "w": 700, "text": "Three directions for the proposal page, still open. Pick one, mix them, or say none of these are it." }
   ],
-  "launch": { "view": "canvas" }
+  "launch": { "view": "canvas", "page": "page-1" }
 }

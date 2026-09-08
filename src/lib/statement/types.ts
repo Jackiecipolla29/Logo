@@ -1,4 +1,5 @@
 import type { InterchangeRow } from '../interchange'
+import type { VolumeResolution } from '../statementVolumeMappings'
 
 /** Which bucket a fee falls into for the purposes of a card-processing quote. */
 export type FeeCategory = 'card' | 'noncard' | 'account'
@@ -131,6 +132,8 @@ export interface ParsedStatement {
   pricingModel?: PricingModel
   /** Why we concluded that, in one sentence. */
   pricingModelReason?: string
+  /** Which field the processing volume came from, and how sure we are. */
+  volume?: VolumeResolution
 }
 
 export interface StatementTotals {

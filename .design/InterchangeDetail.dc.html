@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=Fragment+Mono&display=swap">
+  <style>
+    body { margin: 0; font-family: "Archivo", Arial, sans-serif; background: #f4f5f6; color: #040404; font-size: 14px; line-height: 1.5; }
+    a { color: #2493ea; text-decoration: none; }
+    a:hover { color: #1b76bd; }
+    .k { font-family: "Fragment Mono", monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #9a9ea4; }
+    .card { background: #ffffff; border: 1px solid #e7e8ea; border-radius: 12px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05); }
+    .mono { font-family: "Fragment Mono", monospace; font-variant-numeric: tabular-nums; }
+    h1 { margin: 0; font-size: 27px; font-weight: 500; letter-spacing: -.025em; font-variation-settings: "wdth" 112; }
+    .sub { margin: 7px 0 0; color: #6d7178; font-size: 13px; max-width: 620px; }
+    .tabs { display: flex; gap: 2px; border-bottom: 1px solid #d9dbde; margin-bottom: 18px; }
+    .tab { padding: 12px 16px; font-family: "Fragment Mono", monospace; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: #6d7178; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tab.on { color: #040404; border-bottom-color: #2493ea; }
+    .kpi { background: #ffffff; border: 1px solid #e7e8ea; border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05); }
+    .kpi span { display: block; font-family: "Fragment Mono", monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #9a9ea4; margin-bottom: 7px; }
+    .kpi b { font-size: 22px; font-weight: 500; letter-spacing: -.04em; font-variation-settings: "wdth" 96; font-variant-numeric: tabular-nums; }
+    .kpi.blue { border-color: rgba(36,147,234,.45); background: linear-gradient(180deg, #eaf5fe, #ffffff 75%); }
+    .kpi.blue b { color: #2493ea; }
+  </style>
+</helmet>
+<div style="width: 1110px; background: #f4f5f6; padding: 32px 36px 40px;">
+
+  <div class="tabs">
+    <div class="tab">Savings summary</div>
+    <div class="tab on">Interchange detail <span style="color:#2493ea">9</span></div>
+    <div class="tab">Fee detail <span style="color:#9a9ea4">7</span></div>
+    <div class="tab">Rate worksheet</div>
+  </div>
+
+  <div class="k" style="font-size:9.5px; letter-spacing:.18em; color:#6d7178; margin-bottom:12px;">Your card mix</div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 18px;">
+    <div style="border:1px solid #e7e8ea; border-radius:12px; padding:16px 17px; background:#fff;">
+      <div class="k" style="margin-bottom:12px;">By card brand</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">Visa</span><span class="mono" style="font-size:12.5px;">54.60%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin-top:4px;"><div style="height:100%;width:54.6%;background:#2493ea;border-radius:3px;"></div></div></div>
+        <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">Mastercard</span><span class="mono" style="font-size:12.5px;">34.78%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin-top:4px;"><div style="height:100%;width:34.78%;background:#2493ea;border-radius:3px;"></div></div></div>
+        <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">Discover</span><span class="mono" style="font-size:12.5px;">4.19%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin-top:4px;"><div style="height:100%;width:4.19%;background:#2493ea;border-radius:3px;"></div></div></div>
+        <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">American Express</span><span class="mono" style="font-size:12.5px;">6.43%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin-top:4px;"><div style="height:100%;width:6.43%;background:#2493ea;border-radius:3px;"></div></div></div>
+      </div>
+    </div>
+
+    <div style="border:1px solid #e7e8ea; border-radius:12px; padding:16px 17px; background:#fff;">
+      <div class="k" style="margin-bottom:12px;">By card type</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">Debit</span><span class="mono" style="font-size:12.5px;">47.64%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin:4px 0;"><div style="height:100%;width:47.64%;background:#2493ea;border-radius:3px;"></div></div><div class="mono" style="font-size:9.5px;color:#9a9ea4;">$104,518.00 · 807 txns · 0.84% avg interchange</div></div>
+        <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">Standard Consumer Credit</span><span class="mono" style="font-size:12.5px;">43.91%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin:4px 0;"><div style="height:100%;width:43.91%;background:#2493ea;border-radius:3px;"></div></div><div class="mono" style="font-size:9.5px;color:#9a9ea4;">$96,322.40 · 768 txns · 1.75% avg interchange</div></div>
+        <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">Rewards / Premium Credit</span><span class="mono" style="font-size:12.5px;">6.53%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin:4px 0;"><div style="height:100%;width:6.53%;background:#2493ea;border-radius:3px;"></div></div><div class="mono" style="font-size:9.5px;color:#9a9ea4;">$14,323.19 · 116 txns · 2.18% avg interchange</div></div>
+      </div>
+    </div>
+
+    <div style="border:1px solid #e7e8ea; border-radius:12px; padding:16px 17px; background:#fff;">
+      <div class="k" style="margin-bottom:12px;">How cards were accepted</div>
+      <div><div style="display:flex; justify-content:space-between;"><span style="font-size:12.5px;">Card Present</span><span class="mono" style="font-size:12.5px;">85.98%</span></div><div style="height:6px;background:#f1f2f4;border-radius:3px;margin-top:4px;"><div style="height:100%;width:85.98%;background:#2c3037;border-radius:3px;"></div></div></div>
+      <p style="font-size:11.5px;color:#9a9ea4;margin:14px 0 0;line-height:1.55;">The statement states a processing method for 85.98% of volume. The rest is left unclassified rather than guessed.</p>
+    </div>
+  </div>
+
+  <div style="border:1px solid #e7e8ea; border-radius:12px; background:#fff; margin-bottom:10px; overflow:hidden;">
+    <div style="display:grid; grid-template-columns:22px 1fr repeat(3,auto); gap:18px; align-items:center; padding:16px 18px;">
+      <span style="color:#9a9ea4;">▾</span>
+      <span style="font-size:14px;font-weight:500;letter-spacing:-.01em;font-variation-settings:'wdth' 110;">Visa</span>
+      <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">$119,773.40</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Volume</span></span>
+      <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">916</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Transactions</span></span>
+      <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;color:#2493ea;font-weight:600;">$1,349.49</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Interchange · 1.13%</span></span>
+    </div>
+    <div style="border-top:1px solid #e7e8ea; padding:4px 18px 16px;">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead><tr>
+          <th style="text-align:left;padding:12px 8px 8px;border-bottom:1px solid #d9dbde;" class="k">Program — as printed, and as we read it</th>
+          <th style="text-align:right;padding:12px 8px 8px;border-bottom:1px solid #d9dbde;" class="k">Transactions</th>
+          <th style="text-align:right;padding:12px 8px 8px;border-bottom:1px solid #d9dbde;" class="k">Volume</th>
+          <th style="text-align:right;padding:12px 8px 8px;border-bottom:1px solid #d9dbde;" class="k">Rate</th>
+          <th style="text-align:right;padding:12px 8px 8px;border-bottom:1px solid #d9dbde;" class="k">Per item</th>
+          <th style="text-align:right;padding:12px 8px 8px;border-bottom:1px solid #d9dbde;" class="k">Interchange</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td style="padding:10px 8px;border-bottom:1px solid #e7e8ea;"><span class="mono" style="display:block;font-size:11px;">VI CPS RETAIL 2</span><span style="display:block;font-size:11px;color:#6d7178;margin-top:4px;">CPS/Retail 2 · Consumer Credit · Card Present</span></td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">182</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$14,822.40</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">1.51%</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$0.10</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;color:#2493ea;font-weight:600;">$242.12</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 8px;border-bottom:1px solid #e7e8ea;"><span class="mono" style="display:block;font-size:11px;">VI SIGNATURE PREFERRED</span><span style="display:block;font-size:11px;color:#6d7178;margin-top:4px;">Signature Preferred</span></td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">73</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$8,441.00</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">2.10%</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$0.10</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;color:#2493ea;font-weight:600;">$184.56</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 8px;border-bottom:1px solid #e7e8ea;"><span class="mono" style="display:block;font-size:11px;">VI CPS RETAIL DEBIT</span><span style="display:block;font-size:11px;color:#6d7178;margin-top:4px;">CPS/Retail Debit · Non-Regulated Debit · Card Present</span></td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">640</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$92,300.00</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">0.80%</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$0.15</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;color:#2493ea;font-weight:600;">$834.40</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 8px;border-bottom:1px solid #e7e8ea;"><span class="mono" style="display:block;font-size:11px;">VI BUSINESS</span><span style="display:block;font-size:11px;color:#6d7178;margin-top:4px;">Visa Business · Business</span></td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">21</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$4,210.00</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">2.05%</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;">$0.10</td>
+            <td class="mono" style="text-align:right;padding:10px 8px;border-bottom:1px solid #e7e8ea;color:#2493ea;font-weight:600;">$88.41</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding-top:12px;border-top:1px solid #d9dbde;font-weight:600;">Total Visa interchange</td>
+            <td class="mono" style="text-align:right;padding-top:12px;border-top:1px solid #d9dbde;font-weight:600;">$119,773.40</td>
+            <td style="border-top:1px solid #d9dbde;"></td><td style="border-top:1px solid #d9dbde;"></td>
+            <td class="mono" style="text-align:right;padding-top:12px;border-top:1px solid #d9dbde;color:#2493ea;font-weight:600;">$1,349.49</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="border:1px solid #e7e8ea; border-radius:12px; background:#fff; margin-bottom:10px; display:grid; grid-template-columns:22px 1fr repeat(3,auto); gap:18px; align-items:center; padding:16px 18px;">
+    <span style="color:#9a9ea4;">›</span>
+    <span style="font-size:14px;font-weight:500;font-variation-settings:'wdth' 110;">Mastercard</span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">$76,300.19</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Volume</span></span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">612</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Transactions</span></span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;color:#2493ea;font-weight:600;">$1,128.74</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Interchange · 1.48%</span></span>
+  </div>
+
+  <div style="border:1px solid #e7e8ea; border-radius:12px; background:#fff; margin-bottom:10px; display:grid; grid-template-columns:22px 1fr repeat(3,auto); gap:18px; align-items:center; padding:16px 18px;">
+    <span style="color:#9a9ea4;">›</span>
+    <span style="font-size:14px;font-weight:500;font-variation-settings:'wdth' 110;">Discover</span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">$9,200.00</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Volume</span></span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">88</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Transactions</span></span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;color:#2493ea;font-weight:600;">$152.32</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Interchange · 1.66%</span></span>
+  </div>
+
+  <div style="border:1px solid #e7e8ea; border-radius:12px; background:#fff; margin-bottom:10px; display:grid; grid-template-columns:22px 1fr repeat(3,auto); gap:18px; align-items:center; padding:16px 18px;">
+    <span style="color:#9a9ea4;">›</span>
+    <span style="font-size:14px;font-weight:500;font-variation-settings:'wdth' 110;">American Express</span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">$14,100.00</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Volume</span></span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;">96</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Transactions</span></span>
+    <span style="text-align:right;"><span class="mono" style="display:block;font-size:13px;color:#2493ea;font-weight:600;">$333.90</span><span class="k" style="font-size:8px;margin-top:4px;display:block;">Interchange · 2.37%</span></span>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:baseline; gap:16px; border:1px solid rgba(36,147,234,.45); background:linear-gradient(180deg,#eaf5fe,#ffffff 75%); border-radius:12px; padding:18px 20px; margin-top:4px;">
+    <span class="k" style="font-size:9.5px; color:#6d7178;">Total interchange</span>
+    <span style="font-size:26px;font-weight:500;letter-spacing:-.04em;font-variation-settings:'wdth' 96;font-variant-numeric:tabular-nums;color:#2493ea;">$2,964.45</span>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

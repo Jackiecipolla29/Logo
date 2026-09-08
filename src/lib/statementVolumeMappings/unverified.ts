@@ -35,10 +35,6 @@ function unverified(
   }
 }
 
-export const GLOBAL_PAYMENTS = unverified('globalPayments', 'Global Payments', [
-  /\bglobal\s+payments\b/i,
-])
-
 export const ELAVON = unverified('elavon', 'Elavon', [/\belavon\b/i])
 
 export const WORLDPAY = unverified('worldpay', 'Worldpay', [
@@ -66,7 +62,6 @@ export const NORTH_AMERICAN_BANCARD = unverified(
 )
 
 export const UNVERIFIED_FAMILIES: FamilyMapping[] = [
-  GLOBAL_PAYMENTS,
   ELAVON,
   WORLDPAY,
   TOAST,

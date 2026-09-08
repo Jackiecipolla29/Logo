@@ -43,7 +43,7 @@ const BRAND_LABEL_RE =
  * leaves the effective rate overstated.
  */
 const FEE_LABEL_RE =
-  /\b(fee|discount|assessment|surcharge|charge|dues|interchange|markup|pci|monthly|statement|auth|batch|credit|adjustment|chargeback|refunds?|reversal|rebate)\b/i
+  /\b(fees?|discount|assessment|surcharge|charge|dues|interchange|markup|pci|monthly|statement|auth\w*|batch|credit|adjustment|chargeback|refunds?|reversal|rebate|processing|settlement|service\s+costs?|setup|per\s+item)\b/i
 
 /**
  * What disqualifies a line from being read as *volume*. Deliberately excludes

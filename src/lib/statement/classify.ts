@@ -65,6 +65,8 @@ const NOT_A_PROCESSING_COST: RegExp[] = [
 /** Interchange proper — what the issuing bank is paid. */
 const INTERCHANGE_PATTERNS: RegExp[] = [
   /\binterchange\b/i,
+  // Global Payments' abbreviation for Interchange Downgrade Fees.
+  /\bIDF\b/,
   /\bIC\b(?!\+)/,
   /\bpass[\s-]?through\b/i,
 ]
@@ -105,6 +107,8 @@ const TRANSACTION_PATTERNS: RegExp[] = [
   /\bcapture\s*fee\b/i,
   /\bdecline(d)?\s*(auth)?\s*fee\b/i,
   /\bvoice\s*auth\b/i,
+  /\btransaction\s+processing\b/i,
+  /\bsettlement\s+fee\b/i,
 ]
 
 /** Recurring processor charges that do not scale with volume. */
@@ -119,6 +123,7 @@ const MONTHLY_PATTERNS: RegExp[] = [
   /\bregulatory\b|\bcompliance\b/i,
   /\bequipment\b|\bterminal\b|\blease\b/i,
   /\bIRS\s*regulatory\s*product\b/i,
+  /\bservice\s+costs?\b/i,
 ]
 
 /** One-off credits and true-ups that will not repeat next month. */

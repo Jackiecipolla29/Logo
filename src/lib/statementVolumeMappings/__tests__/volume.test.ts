@@ -213,3 +213,76 @@ describe('TSYS', () => {
     expect(r.excluded.some((e) => e.name === 'Discount Due')).toBe(true)
   })
 })
+
+describe('Global Payments', () => {
+  const statement = lines(`
+    GLOBAL PAYMENTS MERCHANT STATEMENT
+    Total Sales $184,220.75
+    Daily Sales $6,140.69
+    Billing Summary $4,567.93
+    Discount Fees $3,241.28
+    Transaction Processing $412.60
+    Service Costs $29.95
+    Interchange Downgrade Fees $884.10
+    Total Amount Owing $4,567.93
+    Net Deposit $179,652.82
+  `)
+  const r = resolveVolume(statement)
+
+  it('uses Total Sales, before fees come out', () => {
+    expect(r.family).toBe('globalPayments')
+    expect(r.familyVerified).toBe(true)
+    expect(r.processingVolume).toBeCloseTo(184220.75, 2)
+    expect(r.source).toBe('Total Sales')
+  })
+
+  it('refuses the three figures that already net fees off', () => {
+    const names = r.excluded.map((e) => e.name)
+    expect(names).toContain('Net Deposit')
+    expect(names).toContain('Total Amount Owing')
+    expect(names).toContain('Billing Summary')
+    expect(r.financials.fundedAmount).toBeCloseTo(179652.82, 2)
+  })
+
+  it('does not mistake Daily Sales for the month', () => {
+    expect(r.processingVolume).not.toBeCloseTo(6140.69, 2)
+  })
+})
+
+describe('Global Payments fee names', () => {
+  it('buckets each one where it belongs', async () => {
+    const { parse } = await import('../../statement/parsers/generic')
+    const { summarize } = await import('../../statement/classify')
+    const parsed = parse(
+      [
+        'GLOBAL PAYMENTS MERCHANT STATEMENT',
+        'Total Sales $184,220.75',
+        'Visa 1200 $120,000.00',
+        'Mastercard 800 $64,220.75',
+        'Discount Fees 2000 $3,241.28',
+        'Transaction Processing 2000 $412.60',
+        'Service Costs 1 $29.95',
+        'Settlement Fee 22 $44.00',
+        'Dial Authorization Fee 140 $28.00',
+        'Interchange Downgrade Fees 1 $884.10',
+        'Other Fees 1 $15.00',
+      ].join('\n'),
+    )
+    const bucketOf = (re: RegExp) =>
+      parsed.fees.find((f) => re.test(f.label))?.bucket
+
+    expect(bucketOf(/Discount Fees/)).toBe('markup')
+    expect(bucketOf(/Transaction Processing/)).toBe('transaction')
+    expect(bucketOf(/Settlement Fee/)).toBe('transaction')
+    expect(bucketOf(/Dial Authorization/)).toBe('transaction')
+    expect(bucketOf(/Service Costs/)).toBe('monthly')
+    expect(bucketOf(/Other Fees/)).toBe('other-processing')
+
+    // A downgrade fee is the extra interchange the transaction incurred, so it
+    // is pass-through — it must never show up as a USCS saving.
+    expect(bucketOf(/Interchange Downgrade/)).toBe('interchange')
+    const totals = summarize(parsed)
+    expect(totals.interchange).toBeCloseTo(884.1, 2)
+    expect(totals.processorCost).toBeCloseTo(3770.83, 2)
+  })
+})

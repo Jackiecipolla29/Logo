@@ -1,6 +1,7 @@
 import { CHASE } from './chase'
 import { FISERV } from './fiserv'
 import { GENERIC } from './generic'
+import { GLOBAL_PAYMENTS } from './globalPayments'
 import { HEARTLAND } from './heartland'
 import { QUICKBOOKS } from './quickbooks'
 import { SQUARE } from './square'
@@ -18,7 +19,16 @@ import {
 } from './types'
 
 export * from './types'
-export { FISERV, CHASE, HEARTLAND, SQUARE, QUICKBOOKS, TSYS, GENERIC }
+export {
+  FISERV,
+  CHASE,
+  HEARTLAND,
+  SQUARE,
+  QUICKBOOKS,
+  TSYS,
+  GLOBAL_PAYMENTS,
+  GENERIC,
+}
 
 /** Verified mappings first — a verified family should win a tie. */
 export const FAMILIES: FamilyMapping[] = [
@@ -28,6 +38,7 @@ export const FAMILIES: FamilyMapping[] = [
   SQUARE,
   QUICKBOOKS,
   TSYS,
+  GLOBAL_PAYMENTS,
   ...UNVERIFIED_FAMILIES,
 ]
 

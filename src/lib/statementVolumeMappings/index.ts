@@ -4,6 +4,7 @@ import { GENERIC } from './generic'
 import { HEARTLAND } from './heartland'
 import { QUICKBOOKS } from './quickbooks'
 import { SQUARE } from './square'
+import { TSYS } from './tsys'
 import { UNVERIFIED_FAMILIES } from './unverified'
 import {
   EMPTY_FINANCIALS,
@@ -17,7 +18,7 @@ import {
 } from './types'
 
 export * from './types'
-export { FISERV, CHASE, HEARTLAND, SQUARE, QUICKBOOKS, GENERIC }
+export { FISERV, CHASE, HEARTLAND, SQUARE, QUICKBOOKS, TSYS, GENERIC }
 
 /** Verified mappings first — a verified family should win a tie. */
 export const FAMILIES: FamilyMapping[] = [
@@ -26,6 +27,7 @@ export const FAMILIES: FamilyMapping[] = [
   HEARTLAND,
   SQUARE,
   QUICKBOOKS,
+  TSYS,
   ...UNVERIFIED_FAMILIES,
 ]
 
@@ -51,6 +53,17 @@ function readOnLine(line: string, label: RegExp): number | null {
 }
 
 /** Section headings, so a label can be required to appear under one. */
+const COUNT_AFTER = String.raw`[^\d]{0,40}(\d[\d,]*)`
+
+function readCountOnLine(line: string, label: RegExp): number | null {
+  const m = new RegExp(label.source + COUNT_AFTER, 'i').exec(line)
+  if (!m) return null
+  const raw = m[m.length - 1]
+  if (!raw) return null
+  const value = parseInt(raw.replace(/,/g, ''), 10)
+  return Number.isFinite(value) ? value : null
+}
+
 function sectionAt(lines: string[], index: number): string {
   for (let i = index; i >= 0 && i > index - 25; i--) {
     if (/summary|detail|activity|deposits?|fees?/i.test(lines[i]) && lines[i].length < 60) {
@@ -63,10 +76,11 @@ function sectionAt(lines: string[], index: number): string {
 function findLabel(
   lines: string[],
   labels: VolumeLabel[],
+  read: (line: string, label: RegExp) => number | null = readOnLine,
 ): FieldReading | null {
   for (const candidate of labels) {
     for (let i = 0; i < lines.length; i++) {
-      const amount = readOnLine(lines[i], candidate.label)
+      const amount = read(lines[i], candidate.label)
       if (amount === null) continue
       if (candidate.section && !candidate.section.test(sectionAt(lines, i))) {
         continue
@@ -130,6 +144,7 @@ export function resolveVolume(lines: string[]): VolumeResolution {
   const chosen = preferred ?? secondary
 
   const fees = findLabel(lines, usable.feeLabels)
+  const count = findLabel(lines, usable.transactionCountLabels, readCountOnLine)
   const netProcessed = findLabel(lines, usable.netProcessedLabels)
   const funded = findLabel(lines, usable.fundedLabels)
 
@@ -169,6 +184,8 @@ export function resolveVolume(lines: string[]): VolumeResolution {
       familyVerified: false,
       processingVolume: null,
       source: null,
+      transactionCount: count?.amount ?? null,
+      transactionCountSource: count?.name ?? null,
       confidence: 'review-required',
       reconciliation: check,
       excluded,
@@ -184,6 +201,8 @@ export function resolveVolume(lines: string[]): VolumeResolution {
       familyVerified: family.verified,
       processingVolume: null,
       source: null,
+      transactionCount: count?.amount ?? null,
+      transactionCountSource: count?.name ?? null,
       confidence: 'review-required',
       reconciliation: check,
       excluded,
@@ -221,6 +240,8 @@ export function resolveVolume(lines: string[]): VolumeResolution {
     familyVerified: family.verified,
     processingVolume: confidence === 'review-required' ? null : chosen.amount,
     source: chosen.name,
+    transactionCount: count?.amount ?? null,
+    transactionCountSource: count?.name ?? null,
     confidence,
     reconciliation: check,
     excluded,

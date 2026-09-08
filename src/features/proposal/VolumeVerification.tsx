@@ -94,6 +94,18 @@ export function VolumeVerification({
           </div>
         ) : null}
 
+        {volume.transactionCount !== null ? (
+          <div className={styles.row}>
+            <span className={styles.label}>Transaction count</span>
+            <span className={styles.foundAs}>
+              Found as <b>{volume.transactionCountSource}</b>
+            </span>
+            <span className={styles.value}>
+              {volume.transactionCount.toLocaleString('en-US')}
+            </span>
+          </div>
+        ) : null}
+
         {volume.financials.netProcessedAmount !== null ? (
           <div className={styles.row}>
             <span className={styles.label}>Net after fees</span>

@@ -62,6 +62,7 @@ export const GENERIC: FamilyMapping = {
     { label: /\bprocessing\s+fees?\b/i, name: 'Processing Fees' },
     { label: /^fees\b/i, name: 'Fees' },
   ],
+  transactionCountLabels: [],
   netProcessedLabels: [
     { label: /\bamount\s+processed\b/i, name: 'Amount Processed' },
     { label: /\bnet\s+transaction\s+amount\b/i, name: 'Net Transaction Amount' },

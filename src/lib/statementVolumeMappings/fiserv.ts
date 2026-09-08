@@ -61,6 +61,7 @@ export const FISERV: FamilyMapping = {
     { label: /\bfees?\s+charged\b/i, name: 'Fees Charged' },
     { label: /^fees\b/i, name: 'Fees' },
   ],
+  transactionCountLabels: [],
   netProcessedLabels: [
     { label: /\btotal\s+amount\s+processed\b/i, name: 'Total Amount Processed' },
     { label: /\bamount\s+processed\b/i, name: 'Amount Processed' },

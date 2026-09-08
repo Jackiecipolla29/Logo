@@ -33,6 +33,7 @@ export const HEARTLAND: FamilyMapping = {
     { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
     { label: /\btotal\s+(service\s+)?charges?\b/i, name: 'Total Charges' },
   ],
+  transactionCountLabels: [],
   netProcessedLabels: [],
   fundedLabels: [],
   glossary: {

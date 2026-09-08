@@ -102,13 +102,13 @@ describe('processors we have not mapped', () => {
   it('names them but refuses to guess their field meanings', () => {
     const r = resolveVolume(
       lines(`
-        TSYS Merchant Solutions
+        Elavon Merchant Services
         Total Sales $60,000.00
         Amount Processed $57,900.00
         Total Fees $2,100.00
       `),
     )
-    expect(r.familyName).toBe('TSYS')
+    expect(r.familyName).toBe('Elavon')
     expect(r.familyVerified).toBe(false)
     expect(r.processingVolume).toBeNull()
     expect(r.confidence).toBe('review-required')
@@ -165,5 +165,51 @@ describe('family detection', () => {
     expect(detectFamily('Square, Inc.').family).toBe('square')
     expect(detectFamily('QuickBooks Payments').family).toBe('quickbooks')
     expect(detectFamily('Nothing recognisable').family).toBe('generic')
+  })
+})
+
+describe('TSYS', () => {
+  const statement = lines(`
+    TSYS MERCHANT STATEMENT
+    PLAN SUMMARY
+    Number of Sales 1,284
+    Amount of Sales $96,412.33
+    Discount % 2.35
+    Discount Due $2,265.69
+    DEPOSIT SUMMARY
+    Amount of Deposits $96,412.33
+    Amount Deducted $2,884.21
+    Net Deposit $93,528.12
+  `)
+  const r = resolveVolume(statement)
+
+  it('uses Amount of Sales from the Plan Summary', () => {
+    expect(r.family).toBe('tsys')
+    expect(r.familyVerified).toBe(true)
+    expect(r.processingVolume).toBeCloseTo(96412.33, 2)
+    expect(r.source).toBe('Amount of Sales')
+  })
+
+  it('never reads Amount Deducted as volume', () => {
+    // It is the debit to the merchant's bank account, not sales.
+    const skipped = r.excluded.find((e) => e.name === 'Amount Deducted')
+    expect(skipped?.amount).toBeCloseTo(2884.21, 2)
+    expect(skipped?.because).toMatch(/bank account/i)
+    expect(r.processingVolume).not.toBeCloseTo(2884.21, 2)
+  })
+
+  it('keeps Net Deposit as funding, not volume', () => {
+    expect(r.financials.fundedAmount).toBeCloseTo(96412.33, 2)
+    expect(r.excluded.some((e) => e.name === 'Net Deposit')).toBe(true)
+  })
+
+  it('reads the transaction count TSYS states outright', () => {
+    expect(r.transactionCount).toBe(1284)
+    expect(r.transactionCountSource).toBe('Number of Sales')
+  })
+
+  it('treats the discount as processor pricing, not sales', () => {
+    expect(r.financials.processingFees).toBeCloseTo(2265.69, 2)
+    expect(r.excluded.some((e) => e.name === 'Discount Due')).toBe(true)
   })
 })

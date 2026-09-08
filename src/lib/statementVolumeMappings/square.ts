@@ -45,6 +45,7 @@ export const SQUARE: FamilyMapping = {
     { label: /\b(square\s+)?processing\s+fees?\b/i, name: 'Processing Fees' },
     { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
   ],
+  transactionCountLabels: [],
   netProcessedLabels: [{ label: /\bnet\s+total\b/i, name: 'Net Total' }],
   fundedLabels: [
     { label: /\bamount\s+transferred\b/i, name: 'Amount Transferred' },

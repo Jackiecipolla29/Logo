@@ -26,18 +26,14 @@ function unverified(
     secondaryVolumeLabels: [],
     excludedVolumeLabels: [],
     feeLabels: [],
-    netProcessedLabels: [],
+    transactionCountLabels: [],
+  netProcessedLabels: [],
     fundedLabels: [],
     glossary: {},
     notes:
       'Recognised but not yet mapped. Supply a statement or this processor’s statement guide and the volume fields can be defined; until then the agent confirms the figures.',
   }
 }
-
-export const TSYS = unverified('tsys', 'TSYS', [
-  /\btsys\b/i,
-  /\btotal\s+system\s+services\b/i,
-])
 
 export const GLOBAL_PAYMENTS = unverified('globalPayments', 'Global Payments', [
   /\bglobal\s+payments\b/i,
@@ -70,7 +66,6 @@ export const NORTH_AMERICAN_BANCARD = unverified(
 )
 
 export const UNVERIFIED_FAMILIES: FamilyMapping[] = [
-  TSYS,
   GLOBAL_PAYMENTS,
   ELAVON,
   WORLDPAY,

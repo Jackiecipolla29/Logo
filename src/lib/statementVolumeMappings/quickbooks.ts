@@ -38,6 +38,7 @@ export const QUICKBOOKS: FamilyMapping = {
     { label: /\btotal\s+fees?\s+charged\b/i, name: 'Total Fees Charged' },
     { label: /\bsum\s+of\s+fees\s+debited\b/i, name: 'Sum of Fees Debited' },
   ],
+  transactionCountLabels: [],
   netProcessedLabels: [
     {
       label: /\bnet\s+transaction\s+amount\b/i,

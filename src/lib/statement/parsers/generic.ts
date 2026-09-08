@@ -82,7 +82,7 @@ export function parse(text: string): ParsedStatement {
   const fees: FeeLine[] = []
 
   let statedTotalFees: number | undefined
-  let statedTxns: number | undefined
+  let statedTxns: number | undefined = volume.transactionCount ?? undefined
 
   for (const line of lines) {
     if (interchange.consumed.has(line)) continue
@@ -91,6 +91,7 @@ export function parse(text: string): ParsedStatement {
       const m = TOTAL_FEES_RE.exec(line)
       if (m) statedTotalFees = plainMoney(m[2])
     }
+    // Only guess at a count when the processor mapping did not name one.
     if (statedTxns === undefined) {
       const m = TXN_RE.exec(line)
       if (m) statedTxns = parseInt(m[1].replace(/,/g, ''), 10)

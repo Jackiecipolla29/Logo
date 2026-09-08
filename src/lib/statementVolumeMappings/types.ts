@@ -59,6 +59,8 @@ export interface FamilyMapping {
   secondaryVolumeLabels: VolumeLabel[]
   excludedVolumeLabels: ExcludedLabel[]
   feeLabels: VolumeLabel[]
+  /** Where the statement states its transaction count, when it does. */
+  transactionCountLabels: VolumeLabel[]
   /** The figure left after the statement's own deductions. */
   netProcessedLabels: VolumeLabel[]
   /** What actually reached the bank. */
@@ -120,6 +122,10 @@ export interface VolumeResolution {
   processingVolume: number | null
   /** The statement's own name for where that number came from. */
   source: string | null
+  /** Transaction count, when the statement states one outright. */
+  transactionCount: number | null
+  /** The statement's own name for the count field. */
+  transactionCountSource: string | null
   confidence: VolumeConfidence
   /** Set when submitted − fees = processed held true. */
   reconciliation: Reconciliation | null

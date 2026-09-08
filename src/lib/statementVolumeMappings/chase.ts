@@ -57,6 +57,7 @@ export const CHASE: FamilyMapping = {
     { label: /\btotal\s+fees?\b/i, name: 'Total Fees' },
     { label: /\bservice\s+charges?\b/i, name: 'Service Charges' },
   ],
+  transactionCountLabels: [],
   netProcessedLabels: [],
   fundedLabels: [
     { label: /\bnet\s+funding\b/i, name: 'Net Funding' },

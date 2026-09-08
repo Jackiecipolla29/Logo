@@ -159,6 +159,13 @@ describe('cost split', () => {
     expect(refunds?.bucket).toBe('excluded')
   })
 
+  it('counts itemised interchange toward what the merchant actually paid', () => {
+    // Interchange sits in its own section, not the fee table. Leaving it out
+    // made the total cost read short and the processor's share read as zero.
+    expect(totals.cardFees).toBeCloseTo(4413.64, 2)
+    expect(totals.cardFees).toBeCloseTo(totals.cardCost + totals.processorCost, 2)
+  })
+
   it('recognises interchange-plus pricing', () => {
     expect(parsed.pricingModel).toBe('interchange-plus')
   })

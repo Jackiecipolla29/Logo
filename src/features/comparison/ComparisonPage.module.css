@@ -25,3 +25,48 @@
     grid-template-columns: 1fr;
   }
 }
+
+.modelBar {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 11px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+}
+
+.modelLabel {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.modelValue {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-variation-settings: "wdth" 110;
+}
+
+.modelReason {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.worksheetTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.worksheetNote {
+  flex: 1;
+  margin-bottom: 0;
+}

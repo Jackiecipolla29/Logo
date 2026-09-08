@@ -403,9 +403,6 @@ export function summarize(
     else recurringCardOnly += line.amount
   }
 
-  const cardFees = cardOnlyFees + accountFees
-  const recurringCardFees = recurringCardOnly + recurringAccount
-
   // Interchange usually lives in its own itemised section rather than as a fee
   // line, so the ledger is the authority when the statement disclosed it.
   const ledgerInterchange = (statement.interchangeRows ?? []).reduce(
@@ -423,6 +420,14 @@ export function summarize(
   // Only trust the split when the statement actually itemised interchange —
   // otherwise a quote against markup alone would be built on a guess.
   const costSplitAvailable = interchange > 0
+
+  // When interchange is itemised in its own section rather than as a fee line,
+  // it is still part of what the merchant paid — without it the total cost
+  // comes out short and the processor's share reads as zero.
+  const interchangeOutsideFees = buckets.interchange === 0 ? ledgerInterchange : 0
+  const cardFees = cardOnlyFees + accountFees + interchangeOutsideFees
+  const recurringCardFees =
+    recurringCardOnly + recurringAccount + interchangeOutsideFees
   const grossVolume = cardVolume + nonCardVolume
   const totalFees = cardFees + nonCardFees
 

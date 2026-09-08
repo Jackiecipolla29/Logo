@@ -1,104 +1,90 @@
-import { Button } from '../../components/Button'
+import { useState } from 'react'
 import { Callout } from '../../components/Callout'
 import { PageHeader } from '../../components/PageHeader'
-import { RollingNumber } from '../../components/RollingNumber'
-import { StatTile } from '../../components/StatTile'
-import { percent } from '../../lib/format'
+import { Tabs, type TabDef } from '../../components/Tabs'
+import { PRICING_MODEL_LABELS } from '../../lib/statement'
 import { useProposal } from '../../state/ProposalContext'
-import { DetailPanel } from './DetailPanel'
-import { cx } from '../../lib/cx'
+import { CostBreakdown } from './CostBreakdown'
+import { InterchangeDetail } from './InterchangeDetail'
+import { SavingsSummary } from './SavingsSummary'
+import { Worksheet } from './Worksheet'
 import styles from './ComparisonPage.module.css'
 
+type TabId = 'savings' | 'interchange' | 'fees' | 'worksheet'
+
 export function ComparisonPage() {
-  const { worksheetTotals, seedWorksheetFromProposal } = useProposal()
+  const { totals, parsedStatement, statementTotals, interchangeLedger } =
+    useProposal()
+  const [tab, setTab] = useState<TabId>('savings')
+
+  const rowCount = interchangeLedger?.rows.length ?? 0
+  const tabs: Array<TabDef<TabId>> = [
+    { id: 'savings', label: 'Savings summary' },
+    { id: 'interchange', label: 'Interchange detail', count: rowCount || undefined },
+    { id: 'fees', label: 'Fee detail', count: parsedStatement?.fees.length },
+    { id: 'worksheet', label: 'Rate worksheet' },
+  ]
 
   return (
     <section data-print="page">
       <PageHeader
         title="Detailed Pricing Comparison"
-        subtitle="The full rate-quote worksheet — current processor rates against the US Card Solutions offer, line by line."
-        action={
-          <Button
-            variant="header"
-            data-print="hide"
-            onClick={seedWorksheetFromProposal}
-          >
-            Use Proposal Values
-          </Button>
-        }
+        subtitle="Where the merchant's processing cost actually goes — and which part of it a USCS proposal can change."
       />
 
-      <div className={styles.compTop}>
-        <StatTile
-          variant="kpi"
-          label="Total Volume"
-          value={<RollingNumber value={worksheetTotals.totalVolume} duration={500} />}
-        />
-        <StatTile
-          variant="kpi"
-          label="Current Processor"
-          value={<RollingNumber value={worksheetTotals.currentTotal} duration={500} />}
-        />
-        <StatTile
-          variant="kpi"
-          label="US Card Solutions"
-          value={<RollingNumber value={worksheetTotals.proposedTotal} duration={500} />}
-        />
-        <StatTile
-          variant="kpi"
-          blue
-          label="Monthly Savings"
-          value={<RollingNumber value={worksheetTotals.monthlySavings} />}
-        />
-      </div>
+      {parsedStatement?.pricingModel ? (
+        <div className={styles.modelBar}>
+          <span className={styles.modelLabel}>Current pricing model</span>
+          <span className={styles.modelValue}>
+            {PRICING_MODEL_LABELS[parsedStatement.pricingModel]}
+          </span>
+          <span className={styles.modelReason}>
+            {parsedStatement.pricingModelReason}
+          </span>
+        </div>
+      ) : null}
 
-      <div className={styles.detailCompareGrid}>
-        <DetailPanel
-          side="cur"
-          name="Current Processor Rates"
-          rateLabel="Estimated current fees / month"
-          total={worksheetTotals.currentTotal}
-          totalLabel="Estimated Current Fees"
-        />
-        <DetailPanel
-          side="pro"
-          name="US Card Solutions Rates"
-          rateLabel="Estimated proposed fees / month"
-          total={worksheetTotals.proposedTotal}
-          totalLabel="Estimated Proposed Fees"
-        />
-      </div>
+      <Tabs tabs={tabs} active={tab} onChange={setTab} />
 
-      <div className={cx(styles.compTop, styles.compBottom)}>
-        <StatTile
-          variant="kpi"
-          blue
-          label="Total Monthly Savings"
-          value={<RollingNumber value={worksheetTotals.monthlySavings} />}
-        />
-        <StatTile
-          variant="kpi"
-          label="Estimated Overall %"
-          value={percent(worksheetTotals.savingsPct)}
-        />
-        <StatTile
-          variant="kpi"
-          label="Total Annual Savings"
-          value={<RollingNumber value={worksheetTotals.annualSavings} />}
-        />
-        <StatTile
-          variant="kpi"
-          label="5 Year Savings"
-          value={<RollingNumber value={worksheetTotals.fiveYearSavings} />}
-        />
-      </div>
+      {tab === 'savings' ? (
+        totals.volume ? (
+          <SavingsSummary totals={totals} estimated={!totals.cardCostStated} />
+        ) : (
+          <Callout tone="boxed">
+            Add a statement or enter the merchant's figures on the proposal page
+            and the comparison fills in here.
+          </Callout>
+        )
+      ) : null}
 
-      <Callout>
-        Proposed rates are valid for 30 days. Rates are subject to change based
-        on VI/MC/DS interchange increases. Volumes entered on the current side
-        carry to the USCS side automatically — pass-through costs are identical
-        for every processor.
-      </Callout>
+      {tab === 'interchange' ? (
+        interchangeLedger ? (
+          <InterchangeDetail
+            ledger={interchangeLedger}
+            pricingModel={parsedStatement?.pricingModel ?? 'unknown'}
+            pricingModelReason={parsedStatement?.pricingModelReason ?? ''}
+          />
+        ) : (
+          <Callout tone="boxed">
+            Upload a statement on the proposal page to read its interchange
+            detail. Nothing is estimated here — this tab shows only what a
+            statement actually states.
+          </Callout>
+        )
+      ) : null}
+
+      {tab === 'fees' ? (
+        parsedStatement && statementTotals ? (
+          <CostBreakdown totals={statementTotals} statement={parsedStatement} />
+        ) : (
+          <Callout tone="boxed">
+            Upload a statement on the proposal page to see its fees split into
+            card cost and processor cost.
+          </Callout>
+        )
+      ) : null}
+
+      {tab === 'worksheet' ? <Worksheet /> : null}
     </section>
   )
 }

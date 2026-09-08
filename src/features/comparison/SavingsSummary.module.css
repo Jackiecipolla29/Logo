@@ -1,0 +1,172 @@
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.frame {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+
+.frameHead {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+}
+
+/* Same card cost, different processor cost — the honest picture. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.sideName {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 110;
+}
+
+.bar {
+  display: flex;
+  height: 38px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f1f2f4;
+  gap: 2px;
+}
+
+.seg {
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.seg.cardCost {
+  background: #2c3037;
+  color: var(--white);
+}
+
+.seg.processor {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.seg.processorLower {
+  background: #7fc3f4;
+  color: #08314f;
+}
+
+.sideTotal {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.swatch.cardCost {
+  background: #2c3037;
+}
+
+.swatch.processor {
+  background: var(--blue);
+}
+
+.verdict {
+  margin-top: 16px;
+  border: 1px solid #c8e3f8;
+  background: var(--blue-soft);
+  border-radius: 11px;
+  padding: 15px 17px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #2c3037;
+}
+
+.verdict b {
+  color: var(--black);
+}
+
+.estimateNote {
+  margin-top: 14px;
+  border: 1px solid #efe1c0;
+  background: #fffaf0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 11.5px;
+  color: #6e5716;
+  line-height: 1.6;
+}
+
+.projection {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (max-width: 960px) {
+  .kpis,
+  .projection {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .side {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .sideTotal {
+    text-align: left;
+  }
+}

@@ -456,7 +456,8 @@
     min-height: 0;
   }
 
-  .toolbar {
+  .toolbar,
+  .options {
     display: none !important;
   }
 
@@ -487,5 +488,222 @@
   .tile {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* ---------- optional analysis pages ---------- */
+.pageBreak {
+  break-before: page;
+  page-break-before: always;
+}
+
+.pageTitle {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+.pageLede {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0 0 18px;
+  max-width: 66ch;
+}
+
+.mixGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+
+.mixBlock {
+  break-inside: avoid;
+}
+
+.mixHead {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.mixRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px;
+  margin-bottom: 9px;
+}
+
+.mixLabel {
+  font-size: 12.5px;
+}
+
+.mixShare {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mixTrack {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: #f1f2f4;
+  border-radius: 3px;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.mixFill {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 3px;
+}
+
+.mixFill.dark {
+  background: #2c3037;
+}
+
+.mixSub {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--faint);
+}
+
+.icTotal {
+  margin-top: 18px;
+  border: 1px solid #c8e3f8;
+  background: var(--blue-soft);
+  border-radius: 11px;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.icTotalLabel {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.icTotalValue {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 96;
+  font-variant-numeric: tabular-nums;
+}
+
+.icNote {
+  font-size: 11px;
+  color: var(--faint);
+  line-height: 1.6;
+  margin: 12px 0 0;
+  max-width: 70ch;
+}
+
+.icTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+
+.icTable th {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  text-align: left;
+  padding: 8px 7px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.icTable th.r,
+.icTable td.r {
+  text-align: right;
+}
+
+.icTable td {
+  padding: 8px 7px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.icBrandRow td {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+  padding-top: 16px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.icSubtotal td {
+  font-weight: 600;
+  border-bottom: 0;
+}
+
+/* Agent-only controls, never printed. */
+.options {
+  max-width: 760px;
+  margin: 0 auto 14px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 11px;
+  padding: 13px 16px;
+}
+
+.optionsLabel {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-sans);
+}
+
+.option input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+@media (max-width: 820px) {
+  .mixGrid {
+    grid-template-columns: 1fr;
   }
 }

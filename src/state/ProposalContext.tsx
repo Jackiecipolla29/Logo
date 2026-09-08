@@ -75,6 +75,14 @@ const EMPTY_STATEMENT: StatementInput = { volume: '', fees: '', txns: '' }
 
 export type AnalysisStatus = 'idle' | 'parsing' | 'ready' | 'error'
 
+/** What the agent chooses to put in the merchant's copy. */
+export interface PdfOptions {
+  /** Page 2: card mix and total interchange. */
+  includeCardMix: boolean
+  /** Page 3: every interchange program, for agents who want the full table. */
+  includeFullInterchange: boolean
+}
+
 interface ProposalContextValue {
   contact: ContactInput
   setContactField: (field: keyof ContactInput, value: string) => void
@@ -115,6 +123,10 @@ interface ProposalContextValue {
   rep: RepDetails
   setRepField: (field: keyof RepDetails, value: string) => void
 
+  /** Merchant PDF options the agent chooses per proposal. */
+  pdfOptions: PdfOptions
+  setPdfOption: (option: keyof PdfOptions, value: boolean) => void
+
   /** Clears the working proposal and its saved draft. */
   startNewProposal: () => void
 
@@ -151,6 +163,10 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
   const [offer, setOffer] = useState<OfferInput>(draft?.offer ?? EMPTY_OFFER)
   const [costBasis, setCostBasis] = useState<CostBasis>(loadCostBasis)
   const [rep, setRep] = useState<RepDetails>(loadRep)
+  const [pdfOptions, setPdfOptions] = useState<PdfOptions>({
+    includeCardMix: true,
+    includeFullInterchange: false,
+  })
 
   const [statementFile, setStatementFile] = useState<File | null>(null)
   const [analysisStatus, setAnalysisStatus] = useState<AnalysisStatus>('idle')
@@ -195,6 +211,12 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
         persistRep(next)
         return next
       }),
+    [],
+  )
+
+  const setPdfOption = useCallback(
+    (option: keyof PdfOptions, value: boolean) =>
+      setPdfOptions((prev) => ({ ...prev, [option]: value })),
     [],
   )
 
@@ -519,6 +541,8 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     setManualOpen,
     rep,
     setRepField,
+    pdfOptions,
+    setPdfOption,
     startNewProposal,
     worksheet,
     setWorksheetVolume,

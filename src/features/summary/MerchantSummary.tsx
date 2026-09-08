@@ -3,6 +3,7 @@ import { Button } from '../../components/Button'
 import logo from '../../assets/uscs-logo.png'
 import { money, percent } from '../../lib/format'
 import { useProposal } from '../../state/ProposalContext'
+import { CardMixPage, FullInterchangePage } from './InterchangePages'
 import { cx } from '../../lib/cx'
 import styles from './MerchantSummary.module.css'
 
@@ -24,8 +25,17 @@ function barWidth(value: number, max: number): string {
  * without knowing the industry's vocabulary.
  */
 export function MerchantSummary() {
-  const { contact, totals, offer, statementTotals, parsedStatement, rep } =
-    useProposal()
+  const {
+    contact,
+    totals,
+    offer,
+    statementTotals,
+    parsedStatement,
+    rep,
+    interchangeLedger,
+    pdfOptions,
+    setPdfOption,
+  } = useProposal()
   const navigate = useNavigate()
 
   if (!totals.volume) {
@@ -39,6 +49,7 @@ export function MerchantSummary() {
     )
   }
 
+  const hasInterchange = Boolean(interchangeLedger?.disclosed)
   const maxCost = Math.max(totals.currentCost, totals.uscsCost)
   const isDual = offer.type === 'dual'
   const company = contact.companyName.trim() || 'Your business'
@@ -61,6 +72,30 @@ export function MerchantSummary() {
           Save as PDF
         </Button>
       </div>
+
+      {hasInterchange ? (
+        <div className={styles.options}>
+          <span className={styles.optionsLabel}>Include</span>
+          <label className={styles.option}>
+            <input
+              type="checkbox"
+              checked={pdfOptions.includeCardMix}
+              onChange={(e) => setPdfOption('includeCardMix', e.target.checked)}
+            />
+            Interchange &amp; card mix analysis
+          </label>
+          <label className={styles.option}>
+            <input
+              type="checkbox"
+              checked={pdfOptions.includeFullInterchange}
+              onChange={(e) =>
+                setPdfOption('includeFullInterchange', e.target.checked)
+              }
+            />
+            Full interchange detail ({interchangeLedger?.rows.length} programs)
+          </label>
+        </div>
+      ) : null}
 
       <article className={styles.sheet}>
         <header className={styles.masthead}>
@@ -279,6 +314,16 @@ export function MerchantSummary() {
               )}
             </div>
           </footer>
+
+          {hasInterchange && pdfOptions.includeCardMix && interchangeLedger ? (
+            <CardMixPage ledger={interchangeLedger} />
+          ) : null}
+
+          {hasInterchange &&
+          pdfOptions.includeFullInterchange &&
+          interchangeLedger ? (
+            <FullInterchangePage ledger={interchangeLedger} />
+          ) : null}
         </div>
       </article>
     </div>

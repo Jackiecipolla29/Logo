@@ -1,0 +1,217 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=Fragment+Mono&display=swap">
+  <style>
+    body { margin: 0; font-family: "Archivo", Arial, sans-serif; background: #f4f5f6; color: #040404; font-size: 14px; line-height: 1.5; }
+    a { color: #2493ea; text-decoration: none; }
+    a:hover { color: #1b76bd; }
+    .fld { font-family: "Fragment Mono", monospace; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: #6d7178; display: block; }
+    .inp { width: 100%; margin-top: 7px; border: 1px solid #d9dbde; border-radius: 9px; padding: 11px 12px; background: #ffffff; font-family: "Fragment Mono", monospace; font-size: 13.5px; color: #040404; }
+    .inp.ph { color: #9a9ea4; }
+    .hint { display: block; font-size: 11px; color: #9a9ea4; margin-top: 5px; line-height: 1.45; letter-spacing: 0; text-transform: none; font-family: "Archivo", Arial, sans-serif; }
+  </style>
+</helmet>
+
+<div style="display: grid; grid-template-columns: 230px 1fr; width: 1340px; min-height: 1300px; background: #f4f5f6;">
+
+  <aside style="background: radial-gradient(420px 260px at 50% -60px, rgba(36,147,234,.16), transparent 70%), #040404; padding: 26px 14px; display: flex; flex-direction: column; gap: 0;">
+    <div style="padding: 0 10px 26px;">
+      <img src="uscs-logo.png" alt="US Card Solutions" style="width: 100%; max-width: 186px; height: auto; display: block; filter: drop-shadow(0 0 18px rgba(36,147,234,.18));">
+    </div>
+    <div style="display: grid; gap: 6px;">
+      <div style="padding: 13px 14px; color: #ffffff; font-size: 14.5px; font-weight: 600; letter-spacing: .015em; font-variation-settings: 'wdth' 105; line-height: normal; border-left: 3px solid #2493ea; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, rgba(36,147,234,.22), transparent 80%);">New Cost Proposal</div>
+      <div style="padding: 13px 14px; color: #d1d1d2; font-size: 14.5px; font-weight: 600; letter-spacing: .015em; font-variation-settings: 'wdth' 105; line-height: normal; border-left: 3px solid transparent; border-radius: 0 10px 10px 0;">Detailed Comparison</div>
+      <div style="padding: 13px 14px; color: #d1d1d2; font-size: 14.5px; font-weight: 600; letter-spacing: .015em; font-variation-settings: 'wdth' 105; line-height: normal; border-left: 3px solid transparent; border-radius: 0 10px 10px 0;">Saved Proposals</div>
+      <div style="padding: 13px 14px; color: #d1d1d2; font-size: 14.5px; font-weight: 600; letter-spacing: .015em; font-variation-settings: 'wdth' 105; line-height: normal; border-left: 3px solid transparent; border-radius: 0 10px 10px 0;">Price Sheet</div>
+      <div style="padding: 13px 14px; color: #d1d1d2; font-size: 14.5px; font-weight: 600; letter-spacing: .015em; font-variation-settings: 'wdth' 105; line-height: normal; border-left: 3px solid transparent; border-radius: 0 10px 10px 0;">Interchange Fees</div>
+    </div>
+  </aside>
+
+  <main style="padding: 32px 36px 70px; display: flex; flex-direction: column; gap: 14px;">
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 6px;">
+      <div>
+        <h1 style="margin: 0; font-size: 27px; font-weight: 500; letter-spacing: -.025em; font-variation-settings: 'wdth' 112;">New Cost Proposal</h1>
+        <p style="margin: 7px 0 0; color: #6d7178; font-size: 13px; max-width: 560px;">Upload a statement or enter the merchant information manually.</p>
+      </div>
+      <div style="border: 1px solid #040404; background: #040404; color: #ffffff; padding: 12px 18px; border-radius: 9px; font-family: 'Fragment Mono', monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;">Upload Statement</div>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;">
+      <label class="fld">Company Name
+        <div class="inp">Northside Auto Group</div>
+        <span class="hint">Legal or DBA name as it appears on the statement header.</span>
+      </label>
+      <label class="fld">Contact Name
+        <div class="inp">Dana Reyes</div>
+        <span class="hint">Decision-maker the proposal is addressed to.</span>
+      </label>
+      <label class="fld">Phone Number
+        <div class="inp">(702) 555-0148</div>
+        <span class="hint">Best callback number for follow-up.</span>
+      </label>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 14px; padding: 26px 28px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05); background-image: radial-gradient(620px 300px at 12% -40px, rgba(36,147,234,.10), transparent 60%);">
+      <div style="font-family: 'Fragment Mono', monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: .22em; color: #2493ea;">Total Savings</div>
+      <div style="font-size: 64px; font-weight: 500; letter-spacing: -.05em; line-height: .95; margin: 12px 0 4px; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums;">$2,160.81</div>
+      <div style="color: #6d7178; font-size: 12.5px; margin-top: 6px; font-family: 'Fragment Mono', monospace;">29.12% lower cost</div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px;">
+        <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 10px; padding: 13px 15px;">
+          <b style="display: block; font-size: 19px; font-weight: 500; letter-spacing: -.035em; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums;">$25,929.72</b>
+          <span style="font-family: 'Fragment Mono', monospace; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: #9a9ea4;">Annual Savings</span>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 10px; padding: 13px 15px;">
+          <b style="display: block; font-size: 19px; font-weight: 500; letter-spacing: -.035em; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums;">$77,789.16</b>
+          <span style="font-family: 'Fragment Mono', monospace; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: #9a9ea4;">3 Year Savings</span>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 10px; padding: 13px 15px;">
+          <b style="display: block; font-size: 19px; font-weight: 500; letter-spacing: -.035em; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums;">$129,648.60</b>
+          <span style="font-family: 'Fragment Mono', monospace; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: #9a9ea4;">5 Year Savings</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px; padding-top: 20px; border-top: 1px solid #e7e8ea; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+          <h3 style="margin: 0; font-family: 'Fragment Mono', monospace; font-size: 9.5px; font-weight: 400; text-transform: uppercase; letter-spacing: .18em; color: #6d7178;">Current Processor Fees</h3>
+          <div style="font-family: 'Fragment Mono', monospace; font-size: 10.5px; color: #9a9ea4; margin-top: 4px;">2.99% effective rate</div>
+        </div>
+        <div style="font-size: 26px; font-weight: 500; letter-spacing: -.04em; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums;">$7,420.00</div>
+      </div>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05);">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid #d9dbde; background: #ffffff; display: grid; place-items: center; font-family: 'Fragment Mono', monospace; font-size: 11px; flex: none;">01</div>
+        <div>
+          <h3 style="margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: 'wdth' 110;">Merchant statement</h3>
+          <p style="margin: 3px 0 0; color: #9a9ea4; font-size: 11.5px;">Upload a statement or enter the values manually.</p>
+        </div>
+      </div>
+
+      <div style="border: 1px dashed #d9dbde; border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #fbfcfd;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #d9dbde; display: grid; place-items: center; background: radial-gradient(circle, #eaf5fe, transparent 75%); flex: none;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2493ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>
+          </div>
+          <div>
+            <b style="display: block; font-size: 13.5px; font-weight: 500;">Drop a merchant statement here</b>
+            <span style="display: block; font-size: 11.5px; color: #9a9ea4; margin-top: 3px;">PDF or CSV. We read the volume, fees, and card mix, and separate out any ACH or check activity.</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex: none;">
+          <div style="border: 1px solid #d9dbde; background: #ffffff; padding: 10px 14px; border-radius: 8px; font-family: 'Fragment Mono', monospace; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase;">Enter manually</div>
+          <div style="border: 1px solid #040404; background: #040404; color: #ffffff; padding: 10px 14px; border-radius: 8px; font-family: 'Fragment Mono', monospace; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase;">Choose file</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 10px; padding: 11px 13px; border-radius: 9px; background: #eaf5fe; border: 1px solid #c8e3f8; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span>June_2026.pdf</span>
+          <span style="font-family: 'Fragment Mono', monospace; font-size: 10px; color: #6d7178;">216 KB</span>
+          <span style="font-family: 'Fragment Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #6d7178;">Remove</span>
+        </div>
+        <b style="color: #2493ea; font-family: 'Fragment Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;">Analyzed</b>
+      </div>
+
+      <div style="margin-top: 14px; padding-top: 16px; border-top: 1px solid #e7e8ea;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 16px; border: 1px solid #c8e3f8; background: #eaf5fe; border-radius: 11px;">
+          <div>
+            <span style="display: block; font-family: 'Fragment Mono', monospace; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #2493ea;">QuickBooks Payments statement read</span>
+            <span style="display: block; font-size: 13px; margin-top: 7px; line-height: 1.55;">$248,500.00 card volume · 3,120 transactions · $7,420.00 fees · 2.99% effective</span>
+            <span style="display: block; font-size: 11.5px; color: #6d7178; margin-top: 5px; line-height: 1.55;">Excluded $96,240.00 of check / ACH volume and $962.40 of fees charged on it — not card processing.</span>
+          </div>
+          <div style="flex: none; border: 1px solid #d9dbde; background: #ffffff; border-radius: 8px; padding: 8px 12px; font-family: 'Fragment Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #6d7178;">Check detail</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px; padding-top: 16px; border-top: 1px solid #e7e8ea; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
+        <label class="fld">Monthly Volume
+          <div class="inp">248500.00</div>
+          <span class="hint">Total card sales for the month — statement summary, usually "Amount Processed" or "Net Sales."</span>
+        </label>
+        <label class="fld">Current Processor Fees
+          <div class="inp">7420.00</div>
+          <span class="hint">Total fees charged — "Fees Charged," "Total Deductions," or sum of the fee detail page.</span>
+        </label>
+        <label class="fld">Transactions
+          <div class="inp">3120</div>
+          <span class="hint">Total item count — needed for per-item pricing and network per-transaction fees.</span>
+        </label>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px;">
+      <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05);">
+        <h3 style="font-size: 13px; font-weight: 500; margin: 0; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: 'wdth' 110;">2. Build the offer</h3>
+        <p style="font-size: 11.5px; color: #9a9ea4; margin: 5px 0 0;">Switch pricing models instantly.</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 18px;">
+          <div style="border: 1px solid #2493ea; border-radius: 12px; padding: 15px; min-height: 86px; position: relative; background: linear-gradient(180deg, #eaf5fe, #ffffff 80%); box-shadow: 0 0 0 1px #2493ea, 0 6px 18px rgba(36,147,234,.12);">
+            <b style="display: block; font-size: 12.5px; font-weight: 500; margin-bottom: 5px; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: 'wdth' 110; color: #2493ea;">Interchange+</b>
+            <span style="font-size: 11px; color: #6d7178; line-height: 1.45;">Transparent markup</span>
+            <div style="position: absolute; top: 11px; right: 11px; width: 18px; height: 18px; border-radius: 50%; background: #2493ea; display: grid; place-items: center;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+            </div>
+          </div>
+          <div style="border: 1px solid #d9dbde; border-radius: 12px; padding: 15px; min-height: 86px; background: #ffffff;">
+            <b style="display: block; font-size: 12.5px; font-weight: 500; margin-bottom: 5px; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: 'wdth' 110;">Dual pricing</b>
+            <span style="font-size: 11px; color: #6d7178; line-height: 1.45;">Cardholder offset</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+          <label class="fld">Markup %
+            <div class="inp">0.25</div>
+            <span class="hint">USCS margin over interchange. Typical IC+ markups run 0.20%–0.50%.</span>
+          </label>
+          <label class="fld">Per item
+            <div class="inp">0.07</div>
+            <span class="hint">USCS per-transaction fee. Typical range $0.05–$0.10.</span>
+          </label>
+          <label class="fld">Monthly fee
+            <div class="inp">9.95</div>
+            <span class="hint">Statement / service fee. Dual pricing programs typically run ~$59/mo.</span>
+          </label>
+          <label class="fld">Equipment / service
+            <div class="inp ph">0.00</div>
+            <span class="hint">Terminal lease or POS service, if billed monthly.</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(4,4,4,.04), 0 8px 28px rgba(4,4,4,.05);">
+        <h3 style="font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: 'wdth' 110; margin: 0 0 4px;">Pricing Summary</h3>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0; border-bottom: 1px solid #e7e8ea;"><span style="color: #6d7178;">Current effective rate</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">2.99%</b></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0; border-bottom: 1px solid #e7e8ea;"><span style="color: #6d7178;">USCS effective rate</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">2.12%</b></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0; border-bottom: 1px solid #e7e8ea;"><span style="color: #6d7178;">Monthly savings</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">$2,160.81</b></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0;"><span style="color: #6d7178;">Annual savings</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">$25,929.72</b></div>
+
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed #d9dbde;">
+          <div style="font-family: 'Fragment Mono', monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #9a9ea4; margin-bottom: 4px;">Internal — not on the proposal</div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0; border-bottom: 1px solid #e7e8ea;"><span style="color: #6d7178;">Pass-through cost</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">$4,409.59</b></div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0; border-bottom: 1px solid #e7e8ea;"><span style="color: #6d7178;">Floor rate</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">1.77%</b></div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0; border-bottom: 1px solid #e7e8ea;"><span style="color: #6d7178;">USCS margin / month</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">$849.60</b></div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 0;"><span style="color: #6d7178;">Margin on volume</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 13px;">0.34%</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 2px;">
+      <div style="border: 1px solid #d9dbde; background: #ffffff; padding: 13px 20px; border-radius: 9px; font-family: 'Fragment Mono', monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;">Save Draft</div>
+      <div style="border: 1px solid #2493ea; background: #2493ea; color: #040404; padding: 13px 20px; border-radius: 9px; font-family: 'Fragment Mono', monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 0 24px rgba(36,147,234,.35);">Generate Merchant PDF</div>
+    </div>
+
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

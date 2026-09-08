@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=Fragment+Mono&display=swap">
+  <style>
+    body { margin: 0; font-family: "Archivo", Arial, sans-serif; background: #f4f5f6; color: #040404; font-size: 13px; line-height: 1.5; }
+    a { color: #2493ea; text-decoration: none; }
+    a:hover { color: #1b76bd; }
+    .k { font-family: "Fragment Mono", monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #9a9ea4; }
+    .box { background: #ffffff; border: 1px solid #e7e8ea; border-radius: 12px; padding: 16px; }
+    .bar { background: #eceef0; border-radius: 5px; height: 10px; }
+    .fieldbox { background: #f7f8f9; border: 1px solid #e2e4e7; border-radius: 8px; height: 34px; }
+    .tag { font-family: "Fragment Mono", monospace; font-size: 8px; letter-spacing: .14em; text-transform: uppercase; color: #2493ea; background: #eaf5fe; border: 1px solid #c8e3f8; border-radius: 999px; padding: 4px 9px; }
+    h4 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: "wdth" 110; }
+  </style>
+</helmet>
+<div style="width: 700px; min-height: 820px; background: #f4f5f6; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+    <div>
+      <div class="k" style="color: #2493ea;">Direction C</div>
+      <div style="font-size: 19px; font-weight: 500; letter-spacing: -.025em; font-variation-settings: 'wdth' 112; margin-top: 4px;">Merchant PDF, led by the year</div>
+    </div>
+    <span class="tag">Merchant-facing</span>
+  </div>
+  <p style="margin: 0; font-size: 12px; color: #6d7178; line-height: 1.6;">A monthly figure is easy to shrug off; an annual one is what gets signed. This leads on the year, shows where the money actually goes, and keeps the rate table as a footnote rather than the argument.</p>
+
+  <div style="background: #ffffff; border: 1px solid #e7e8ea; border-radius: 12px; overflow: hidden; flex: 1; display: flex; flex-direction: column;">
+    <div style="background: #040404; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="width: 96px; height: 18px; background: rgba(255,255,255,.28); border-radius: 3px;"></div>
+      <span style="font-family: 'Fragment Mono', monospace; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: #2493ea;">Savings overview</span>
+    </div>
+
+    <div style="padding: 22px 20px; display: flex; flex-direction: column; gap: 18px;">
+      <div>
+        <div class="k">Northside Auto Group · year one</div>
+        <div style="font-size: 46px; font-weight: 500; letter-spacing: -.05em; line-height: 1; margin-top: 8px; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums; color: #2493ea;">$25,929.72</div>
+        <div style="font-size: 13px; color: #6d7178; margin-top: 8px; line-height: 1.55;">back in the business, on the card volume you already run today.</div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <span class="k">Every $100 you pay today</span>
+        <div style="display: flex; height: 40px; border-radius: 8px; overflow: hidden; gap: 2px;">
+          <div style="width: 59.4%; background: #2c3037; display: flex; align-items: center; padding: 0 11px;"><span style="font-family: 'Fragment Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #ffffff;">$59 card networks</span></div>
+          <div style="width: 11.5%; background: #2493ea; display: flex; align-items: center; padding: 0 8px;"><span style="font-family: 'Fragment Mono', monospace; font-size: 9px; color: #ffffff;">$11</span></div>
+          <div style="width: 29.1%; background: #eaf5fe; border: 1px dashed #2493ea; display: flex; align-items: center; padding: 0 11px;"><span style="font-family: 'Fragment Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #2493ea;">$29 back to you</span></div>
+        </div>
+        <div style="font-size: 11.5px; color: #9a9ea4; line-height: 1.55;">The first block is interchange — set by Visa and Mastercard, identical for every processor. The middle is what we keep. The last is what your current processor keeps that we don't.</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div style="border: 1px solid #e7e8ea; border-radius: 10px; padding: 13px 14px;">
+          <span class="k">You pay now</span>
+          <div style="font-size: 20px; font-weight: 500; letter-spacing: -.04em; margin-top: 6px; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums;">$7,420<span style="font-size: 12px; color: #9a9ea4;">/mo</span></div>
+          <div style="font-family: 'Fragment Mono', monospace; font-size: 10px; color: #9a9ea4; margin-top: 3px;">2.99%</div>
+        </div>
+        <div style="border: 1px solid rgba(36,147,234,.45); border-radius: 10px; padding: 13px 14px; background: linear-gradient(180deg, #eaf5fe, #ffffff 75%);">
+          <span class="k" style="color: #2493ea;">With USCS</span>
+          <div style="font-size: 20px; font-weight: 500; letter-spacing: -.04em; margin-top: 6px; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums; color: #2493ea;">$5,259<span style="font-size: 12px; color: #9a9ea4;">/mo</span></div>
+          <div style="font-family: 'Fragment Mono', monospace; font-size: 10px; color: #9a9ea4; margin-top: 3px;">2.12%</div>
+        </div>
+      </div>
+
+      <div style="background: #eaf5fe; border: 1px solid #c8e3f8; border-radius: 10px; padding: 12px 14px;">
+        <span class="k" style="color: #2493ea;">Your checks and ACH are untouched</span>
+        <div style="font-size: 11.5px; color: #2c3037; margin-top: 5px; line-height: 1.55;">$96,240.00 of your deposits move over the bank rails. Nothing here changes that, and none of it is counted in the numbers above.</div>
+      </div>
+
+      <div style="border-top: 1px solid #e7e8ea; padding-top: 13px; display: flex; flex-direction: column; gap: 7px;">
+        <span class="k">Your pricing, in full</span>
+        <div style="display: flex; justify-content: space-between; font-size: 11.5px;"><span style="color: #6d7178;">Interchange plus</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">0.25% + $0.07</b></div>
+        <div style="display: flex; justify-content: space-between; font-size: 11.5px;"><span style="color: #6d7178;">Monthly service</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">$9.95</b></div>
+        <div style="display: flex; justify-content: space-between; font-size: 11.5px;"><span style="color: #6d7178;">Equipment</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">Included</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-top: 1px solid #e7e8ea; padding-top: 12px; font-size: 11.5px; color: #9a9ea4; line-height: 1.6;"><b style="color: #6d7178;">Trade-off:</b> the "every $100" block is the most persuasive thing here and the easiest to argue with — it needs your sign-off on the wording before it goes to a merchant.</div>
+</div>
+</x-dc>
+</body>
+</html>

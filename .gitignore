@@ -4,3 +4,6 @@ dist-ssr
 *.local
 .DS_Store
 node_modules/.tmp
+
+# Seeded design-canvas output — ~2.5MB, regenerated from .design/*.dc.html
+.design/uscs-cost-proposal-design.html

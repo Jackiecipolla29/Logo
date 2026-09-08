@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=Fragment+Mono&display=swap">
+  <style>
+    body { margin: 0; font-family: "Archivo", Arial, sans-serif; background: #f4f5f6; color: #040404; font-size: 13px; line-height: 1.5; }
+    a { color: #2493ea; text-decoration: none; }
+    a:hover { color: #1b76bd; }
+    .k { font-family: "Fragment Mono", monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #9a9ea4; }
+    .box { background: #ffffff; border: 1px solid #e7e8ea; border-radius: 12px; padding: 16px; }
+    .bar { background: #eceef0; border-radius: 5px; height: 10px; }
+    .fieldbox { background: #f7f8f9; border: 1px solid #e2e4e7; border-radius: 8px; height: 34px; }
+    .tag { font-family: "Fragment Mono", monospace; font-size: 8px; letter-spacing: .14em; text-transform: uppercase; color: #2493ea; background: #eaf5fe; border: 1px solid #c8e3f8; border-radius: 999px; padding: 4px 9px; }
+    h4 { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: "wdth" 110; }
+  </style>
+</helmet>
+<div style="width: 700px; min-height: 820px; background: #f4f5f6; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+    <div>
+      <div class="k" style="color: #2493ea;">Direction B</div>
+      <div style="font-size: 19px; font-weight: 500; letter-spacing: -.025em; font-variation-settings: 'wdth' 112; margin-top: 4px;">One screen, no scrolling</div>
+    </div>
+    <span class="tag">Density</span>
+  </div>
+  <p style="margin: 0; font-size: 12px; color: #6d7178; line-height: 1.6;">Everything a quote needs fits above the fold: inputs left, result right, comparison underneath. Built for a rep on the phone with a merchant who wants a number now.</p>
+
+  <div style="background: #040404; border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+    <div style="display: flex; align-items: baseline; gap: 12px;">
+      <span style="font-family: 'Fragment Mono', monospace; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #2493ea;">Saving</span>
+      <span style="font-size: 26px; font-weight: 500; letter-spacing: -.045em; color: #ffffff; font-variation-settings: 'wdth' 96; font-variant-numeric: tabular-nums;">$2,160.81</span>
+      <span style="font-family: 'Fragment Mono', monospace; font-size: 10px; color: #8b9199;">/ mo · 29.12% lower</span>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span style="font-family: 'Fragment Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #8b9199;">2.99% → 2.12%</span>
+      <div style="border-radius: 8px; background: #2493ea; padding: 8px 12px; font-family: 'Fragment Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #040404;">Send PDF</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start;">
+    <div class="box" style="display: flex; flex-direction: column; gap: 11px;">
+      <h4>Statement</h4>
+      <div style="border: 1px dashed #d9dbde; border-radius: 10px; height: 48px; background: #fbfcfd; display: grid; place-items: center;"><span class="k">Drop statement</span></div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><span class="k" style="color: #6d7178;">Volume</span><div class="fieldbox" style="width: 130px; height: 30px;"></div></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><span class="k" style="color: #6d7178;">Fees</span><div class="fieldbox" style="width: 130px; height: 30px;"></div></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><span class="k" style="color: #6d7178;">Transactions</span><div class="fieldbox" style="width: 130px; height: 30px;"></div></div>
+      </div>
+      <div style="border-top: 1px solid #e7e8ea; padding-top: 11px; display: flex; flex-direction: column; gap: 8px;">
+        <h4>Offer</h4>
+        <div style="display: flex; gap: 6px;">
+          <div style="flex: 1; border: 1px solid #2493ea; background: #eaf5fe; border-radius: 8px; height: 30px;"></div>
+          <div style="flex: 1; border: 1px solid #d9dbde; background: #ffffff; border-radius: 8px; height: 30px;"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="fieldbox" style="height: 30px;"></div><div class="fieldbox" style="height: 30px;"></div>
+          <div class="fieldbox" style="height: 30px;"></div><div class="fieldbox" style="height: 30px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="display: flex; flex-direction: column; gap: 11px;">
+      <h4>Where it goes</h4>
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 5px;"><span style="color: #6d7178;">Pass-through cost</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">$4,409.59</b></div>
+          <div class="bar" style="width: 84%; background: #2c3037;"></div>
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 5px;"><span style="color: #6d7178;">USCS margin</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">$849.60</b></div>
+          <div class="bar" style="width: 16%; background: #2493ea;"></div>
+        </div>
+      </div>
+      <div style="border-top: 1px solid #e7e8ea; padding-top: 11px; display: flex; flex-direction: column; gap: 8px;">
+        <span class="k">Projection</span>
+        <div style="display: flex; justify-content: space-between; font-size: 11.5px;"><span style="color: #6d7178;">1 year</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">$25,929.72</b></div>
+        <div style="display: flex; justify-content: space-between; font-size: 11.5px;"><span style="color: #6d7178;">3 years</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">$77,789.16</b></div>
+        <div style="display: flex; justify-content: space-between; font-size: 11.5px;"><span style="color: #6d7178;">5 years</span><b style="font-family: 'Fragment Mono', monospace; font-weight: 400;">$129,648.60</b></div>
+      </div>
+      <div style="background: #eaf5fe; border: 1px solid #c8e3f8; border-radius: 9px; padding: 10px 12px;">
+        <span class="k" style="color: #2493ea;">Excluded</span>
+        <div style="font-size: 11.5px; color: #2c3037; margin-top: 5px; line-height: 1.5;">$96,240.00 check &amp; ACH volume</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box" style="display: flex; flex-direction: column; gap: 9px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;"><h4>Line by line</h4><span class="k">Current vs USCS</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: grid; grid-template-columns: 1fr 70px 70px; gap: 10px; align-items: center;"><div class="bar" style="width: 60%;"></div><div class="bar"></div><div class="bar" style="background: #cfe6fa;"></div></div>
+      <div style="display: grid; grid-template-columns: 1fr 70px 70px; gap: 10px; align-items: center;"><div class="bar" style="width: 44%;"></div><div class="bar"></div><div class="bar" style="background: #cfe6fa;"></div></div>
+      <div style="display: grid; grid-template-columns: 1fr 70px 70px; gap: 10px; align-items: center;"><div class="bar" style="width: 72%;"></div><div class="bar"></div><div class="bar" style="background: #cfe6fa;"></div></div>
+      <div style="display: grid; grid-template-columns: 1fr 70px 70px; gap: 10px; align-items: center;"><div class="bar" style="width: 38%;"></div><div class="bar"></div><div class="bar" style="background: #cfe6fa;"></div></div>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; border-top: 1px solid #e7e8ea; padding-top: 12px; font-size: 11.5px; color: #9a9ea4; line-height: 1.6;"><b style="color: #6d7178;">Trade-off:</b> fast and dense, but the field hints that teach a new rep what "Non-Qualified" means have nowhere to live. Better for veterans than for onboarding.</div>
+</div>
+</x-dc>
+</body>
+</html>

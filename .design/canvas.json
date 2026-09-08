@@ -1,0 +1,14 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 1340, "h": 1790, "title": "New Cost Proposal — today" },
+    { "file": "MerchantPDF.dc.html", "x": 1440, "y": 0, "w": 800, "h": 1440, "title": "Merchant PDF — today", "print": "flow" },
+    { "file": "DirectionA.dc.html", "x": 0, "y": 1930, "w": 700, "h": 930 },
+    { "file": "DirectionB.dc.html", "x": 800, "y": 1930, "w": 700, "h": 930 },
+    { "file": "DirectionC.dc.html", "x": 1600, "y": 1930, "w": 700, "h": 930 }
+  ],
+  "annotations": [
+    { "id": "intro", "x": 0, "y": -190, "w": 700, "text": "Top row is the app as it stands today, rebuilt from the real component source — edit these directly to change the product.\n\nBottom row is three directions to react to. Nothing is decided; tell me which one to take further and I'll build it out properly." },
+    { "id": "dir-note", "x": 0, "y": 1810, "w": 700, "text": "Three directions — each changes a different thing. Pick one, mix them, or tell me none of these are it." }
+  ],
+  "launch": { "view": "canvas" }
+}

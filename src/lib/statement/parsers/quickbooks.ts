@@ -2,12 +2,14 @@ import { classifyFee, detectBrand, isOneTime } from '../classify'
 import type { FeeLine, ParsedStatement, VolumeLine } from '../types'
 import {
   MONEY,
-  makeMoneyParser,
   normalizeLines,
   plainMoney,
+  readAmount,
   reconcile,
+  resolveConvention,
+  signAmount,
   slug,
-  usesParenthesesForDebits,
+  type RawAmount,
 } from './shared'
 
 export function matches(text: string): boolean {
@@ -41,8 +43,9 @@ const SKIP_ROW = /^(Date|Fee Type|Deposit Type|Total|Sum of Fees|Aggregated|Acti
 
 export function parse(text: string): ParsedStatement {
   const lines = normalizeLines(text)
-  const parseMoney = makeMoneyParser(usesParenthesesForDebits(text))
   const warnings: string[] = []
+  // Signs are resolved once the whole fee table is in hand — see below.
+  const rawAmounts: RawAmount[] = []
   const volumes: VolumeLine[] = []
   const fees: FeeLine[] = []
 
@@ -126,13 +129,13 @@ export function parse(text: string): ParsedStatement {
         // Two money columns means base volume then fee; one means fee only.
         const hasBase = f[4] !== undefined
         const baseAmount = hasBase ? plainMoney(f[3]) : null
-        const amount = parseMoney(hasBase ? f[4] : f[3])
+        rawAmounts.push(readAmount(hasBase ? f[4] : f[3]))
         fees.push({
           id: slug('fee', fees.length),
           label,
           count: Number.isFinite(count) ? count : null,
           baseAmount,
-          amount,
+          amount: 0,
           category: 'card',
           reason: '',
           oneTime: isOneTime(label),
@@ -141,7 +144,14 @@ export function parse(text: string): ParsedStatement {
     }
   })
 
-  // Classification needs the full deposit list, so it runs after the sweep.
+  // Both of these need the whole document: the sign convention is decided by
+  // reconciling against the statement's own fee total, and classification
+  // cross-references the deposit list.
+  const convention = resolveConvention(rawAmounts, statedTotalFees)
+  fees.forEach((fee, i) => {
+    fee.amount = signAmount(rawAmounts[i], convention)
+  })
+
   for (const fee of fees) {
     const { category, reason } = classifyFee(
       fee.label,

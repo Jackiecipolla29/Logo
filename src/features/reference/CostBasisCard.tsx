@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { Callout } from '../../components/Callout'
 import { Card } from '../../components/Card'
@@ -13,6 +14,17 @@ import styles from './CostBasisCard.module.css'
 export function CostBasisCard() {
   const { costBasis, setCostBasisField, resetCostBasis } = useProposal()
 
+  /**
+   * The inputs are held as text while they are being edited. Rendering the
+   * parsed number straight back would swallow a trailing decimal point — "2."
+   * reformats to "2" mid-keystroke, so "2.5" could only ever be typed as 25 —
+   * and would make clearing a field impossible.
+   */
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+
+  const valueFor = (key: keyof typeof costBasis) =>
+    drafts[key] ?? String(costBasis[key])
+
   return (
     <Card>
       <div className={styles.head}>
@@ -24,7 +36,13 @@ export function CostBasisCard() {
             below them. Change them only for accounts on non-standard buy rates.
           </p>
         </div>
-        <Button variant="small" onClick={resetCostBasis}>
+        <Button
+          variant="small"
+          onClick={() => {
+            resetCostBasis()
+            setDrafts({})
+          }}
+        >
           Reset to defaults
         </Button>
       </div>
@@ -34,14 +52,20 @@ export function CostBasisCard() {
           <label key={field.key} className={styles.unit}>
             {field.label}
             <input
-              value={String(costBasis[field.key])}
+              value={valueFor(field.key)}
               inputMode="decimal"
               aria-label={field.label}
-              onChange={(e) =>
-                setCostBasisField(
-                  field.key,
-                  parseFloat(sanitizeNumeric(e.target.value)) || 0,
-                )
+              onChange={(e) => {
+                const text = sanitizeNumeric(e.target.value)
+                setDrafts((prev) => ({ ...prev, [field.key]: text }))
+                setCostBasisField(field.key, parseFloat(text) || 0)
+              }}
+              onBlur={() =>
+                setDrafts((prev) => {
+                  const next = { ...prev }
+                  delete next[field.key]
+                  return next
+                })
               }
             />
             <span className={styles.unitMark}>{field.unit}</span>

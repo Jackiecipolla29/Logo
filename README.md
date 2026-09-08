@@ -99,6 +99,9 @@ three row types: a flat fee, a percentage of a volume base, or quantity x rate.
    fee lines, and whatever totals the statement states about itself.
 3. **Reconcile** — parsed rows are checked against the statement's own printed
    totals. A mismatch becomes a visible warning rather than a silent bad quote.
+   The same reconciliation settles the fee sign convention: QuickBooks brackets
+   its debits, other processors bracket their credits, and the convention that
+   reproduces the statement's stated total is the one that gets used.
 4. **Classify** — every fee lands in `card`, `account`, or `noncard`.
 
 ### Why ACH and check fees are excluded

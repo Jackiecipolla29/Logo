@@ -2,12 +2,14 @@ import { classifyFee, detectBrand, isOneTime } from '../classify'
 import type { FeeLine, ParsedStatement, VolumeLine } from '../types'
 import {
   MONEY,
-  makeMoneyParser,
   normalizeLines,
   plainMoney,
+  readAmount,
   reconcile,
+  resolveConvention,
+  signAmount,
   slug,
-  usesParenthesesForDebits,
+  type RawAmount,
 } from './shared'
 
 const TOTAL_VOLUME_RE = new RegExp(
@@ -30,8 +32,24 @@ const BRAND_AMOUNT_RE = new RegExp(String.raw`^(.+?)\s+(${MONEY})$`)
 const BRAND_LABEL_RE =
   /\b(visa|master\s?card|mc|discover|disc|amex|american express|check|e-?check|ach|eft)\b/i
 
+/**
+ * Lines the fee branch should read. Credits and adjustments belong here — they
+ * are exactly the lines the one-time detection exists for, and dropping them
+ * leaves the effective rate overstated.
+ */
 const FEE_LABEL_RE =
-  /\b(fee|discount|assessment|surcharge|charge|dues|interchange|markup|pci|monthly|statement|auth|batch)\b/i
+  /\b(fee|discount|assessment|surcharge|charge|dues|interchange|markup|pci|monthly|statement|auth|batch|credit|adjustment|chargeback|refund|reversal|rebate)\b/i
+
+/**
+ * What disqualifies a line from being read as *volume*. Deliberately excludes
+ * "credit" and "debit", which name card products — "Visa Credit 1,200
+ * $120,000.00" is a deposit row, not a fee.
+ */
+const NOT_A_VOLUME_RE =
+  /\b(fee|discount|assessment|surcharge|charge|dues|interchange|markup|pci|statement|auth|batch|adjustment|chargeback)\b/i
+
+/** Summary rows would double-count against the detail rows beneath them. */
+const SUMMARY_ROW_RE = /\b(total|sum of|subtotal|grand)\b/i
 
 /**
  * Best-effort reader for processors we have no dedicated parser for.
@@ -43,8 +61,8 @@ const FEE_LABEL_RE =
  */
 export function parse(text: string): ParsedStatement {
   const lines = normalizeLines(text)
-  const parseMoney = makeMoneyParser(usesParenthesesForDebits(text))
   const warnings: string[] = []
+  const rawAmounts: RawAmount[] = []
   const volumes: VolumeLine[] = []
   const fees: FeeLine[] = []
 
@@ -66,7 +84,11 @@ export function parse(text: string): ParsedStatement {
       if (m) statedTxns = parseInt(m[1].replace(/,/g, ''), 10)
     }
 
-    if (BRAND_LABEL_RE.test(line) && !FEE_LABEL_RE.test(line)) {
+    if (
+      BRAND_LABEL_RE.test(line) &&
+      !NOT_A_VOLUME_RE.test(line) &&
+      !SUMMARY_ROW_RE.test(line)
+    ) {
       const withCount = BRAND_ROW_RE.exec(line)
       const noCount = withCount ? null : BRAND_AMOUNT_RE.exec(line)
       const label = (withCount?.[1] ?? noCount?.[1] ?? '').trim()
@@ -88,13 +110,14 @@ export function parse(text: string): ParsedStatement {
       const m = new RegExp(String.raw`^(.+?)(?:\s+(\d[\d,]*))?\s+(${MONEY})$`).exec(line)
       if (m) {
         const label = m[1].trim()
-        if (/total|sum of|subtotal/i.test(label)) continue
+        if (SUMMARY_ROW_RE.test(label)) continue
+        rawAmounts.push(readAmount(m[3]))
         fees.push({
           id: slug('fee', fees.length),
           label,
           count: m[2] ? parseInt(m[2].replace(/,/g, ''), 10) : null,
           baseAmount: null,
-          amount: parseMoney(m[3]),
+          amount: 0,
           category: 'card',
           reason: '',
           oneTime: isOneTime(label),
@@ -102,6 +125,29 @@ export function parse(text: string): ParsedStatement {
       }
     }
   }
+
+  // Per-item pricing and per-authorization cost both need a transaction count.
+  // When the deposit rows carry none, spread the statement's stated count
+  // across the card rows by volume rather than quoting against zero items.
+  const cardVolumes = volumes.filter((v) => v.isCard)
+  const cardCount = cardVolumes.reduce((sum, v) => sum + v.count, 0)
+  const cardAmount = cardVolumes.reduce((sum, v) => sum + v.amount, 0)
+  if (cardCount === 0 && statedTxns && cardAmount > 0) {
+    let assigned = 0
+    cardVolumes.forEach((v, i) => {
+      const share =
+        i === cardVolumes.length - 1
+          ? statedTxns - assigned
+          : Math.round(statedTxns * (v.amount / cardAmount))
+      v.count = share
+      assigned += share
+    })
+  }
+
+  const convention = resolveConvention(rawAmounts, statedTotalFees)
+  fees.forEach((fee, i) => {
+    fee.amount = signAmount(rawAmounts[i], convention)
+  })
 
   for (const fee of fees) {
     const { category, reason } = classifyFee(

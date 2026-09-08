@@ -3,7 +3,11 @@ import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Field } from '../../components/Field'
 import { Callout } from '../../components/Callout'
-import { formatBytes, sanitizeNumeric } from '../../lib/format'
+import {
+  formatBytes,
+  sanitizeNumeric,
+  sanitizeSignedNumeric,
+} from '../../lib/format'
 import { useProposal } from '../../state/ProposalContext'
 import { cx } from '../../lib/cx'
 import { StatementReview } from './StatementReview'
@@ -145,7 +149,7 @@ export function StatementSection() {
             <Field
               label="Current Processor Fees"
               value={statement.fees}
-              onValueChange={(v) => setStatementField('fees', sanitizeNumeric(v))}
+              onValueChange={(v) => setStatementField('fees', sanitizeSignedNumeric(v))}
               placeholder="$0.00"
               inputMode="decimal"
               hint={

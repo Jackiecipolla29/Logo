@@ -39,6 +39,12 @@ export function sanitizeNumeric(value: string): string {
   return value.replace(/[^0-9.]/g, '')
 }
 
+/** Same, but keeps a leading minus — fee totals can be a net credit. */
+export function sanitizeSignedNumeric(value: string): string {
+  const negative = value.trimStart().startsWith('-')
+  return (negative ? '-' : '') + value.replace(/[^0-9.]/g, '')
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`

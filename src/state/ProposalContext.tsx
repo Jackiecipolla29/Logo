@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -121,6 +122,8 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
   )
   const [feeOverrides, setFeeOverrides] = useState<FeeOverrides>({})
   const [analysisApplied, setAnalysisApplied] = useState(false)
+  /** Identifies the in-flight parse, so a superseded one cannot apply. */
+  const parseToken = useRef(0)
 
   const [worksheet, setWorksheet] = useState<WorksheetState>(
     createWorksheetState,
@@ -235,28 +238,35 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
 
   const selectStatementFile = useCallback(
     async (file: File | null) => {
-    setStatementFile(file)
-    setFeeOverrides({})
-    setAnalysisApplied(false)
-    setParsedStatement(null)
-    setAnalysisError(null)
+      const token = ++parseToken.current
+      setStatementFile(file)
+      setFeeOverrides({})
+      setAnalysisApplied(false)
+      setParsedStatement(null)
+      setAnalysisError(null)
 
-    if (!file) {
-      setAnalysisStatus('idle')
-      return
-    }
+      if (!file) {
+        setAnalysisStatus('idle')
+        return
+      }
 
-    setAnalysisStatus('parsing')
-    try {
-      const parsed = await parseStatementFile(file)
-      setParsedStatement(parsed)
-      applyParsed(parsed, {})
-      setAnalysisStatus('ready')
-    } catch (err) {
-      setAnalysisError(
-        err instanceof Error ? err.message : 'This statement could not be read.',
-      )
-      setAnalysisStatus('error')
+      setAnalysisStatus('parsing')
+      try {
+        const parsed = await parseStatementFile(file)
+        // A slow parse must not overwrite a newer file, or reappear after the
+        // rep already removed the one it belongs to.
+        if (token !== parseToken.current) return
+        setParsedStatement(parsed)
+        applyParsed(parsed, {})
+        setAnalysisStatus('ready')
+      } catch (err) {
+        if (token !== parseToken.current) return
+        setAnalysisError(
+          err instanceof Error
+            ? err.message
+            : 'This statement could not be read.',
+        )
+        setAnalysisStatus('error')
       }
     },
     [applyParsed],
@@ -352,9 +362,12 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
       setStatement(record.statement)
       setOffer(record.offer)
       setWorksheet(record.worksheet)
+      parseToken.current++
       setStatementFile(null)
       setParsedStatement(null)
       setAnalysisStatus('idle')
+      setAnalysisError(null)
+      setFeeOverrides({})
       setAnalysisApplied(false)
     },
     [savedProposals],

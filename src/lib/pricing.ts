@@ -1,4 +1,4 @@
-import { num } from './format'
+import { num, signedNum } from './format'
 import { hardCost, passThroughPct, type CostBasis } from './costBasis'
 
 /** Card-brand cap on surcharge-style dual-pricing spreads. */
@@ -63,7 +63,9 @@ export function calcProposal(
   basis: CostBasis,
 ): ProposalTotals {
   const volume = num(statement.volume)
-  const currentCost = num(statement.fees)
+  // Fees can be a net credit on a month of heavy adjustments, so the sign has
+  // to survive being round-tripped through the text field.
+  const currentCost = signedNum(statement.fees)
   const txns = num(statement.txns)
 
   const cost = hardCost(basis, volume, txns)

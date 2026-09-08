@@ -1,26 +1,66 @@
 /**
- * Statements disagree on how they sign a fee, so the convention has to be read
- * off the document rather than assumed.
- *
- * Where a statement brackets its debits — "($7.50)" — a bare "$1,040.74" in the
- * same fee table is a credit. Where a statement never uses brackets, every fee
- * is simply a positive charge. Either way we return positive-is-charged.
+ * A money token before its sign is known: statements disagree on whether
+ * brackets mean a debit or a credit, and the answer is a property of the
+ * document, not of the token.
  */
-export function usesParenthesesForDebits(text: string): boolean {
-  return /\(\$[\d,]+(?:\.\d{1,2})?\)/.test(text)
+export interface RawAmount {
+  magnitude: number
+  bracketed: boolean
+  minus: boolean
 }
 
-export function makeMoneyParser(parenDebits: boolean) {
-  return (token: string): number => {
-    const t = token.trim()
-    const n = parseFloat(t.replace(/[^0-9.]/g, '')) || 0
-    if (/^\(.*\)$/.test(t)) return n // bracketed: a charge
-    if (/^-/.test(t)) return -n // explicit minus: a credit
-    return parenDebits ? -n : n
+export function readAmount(token: string): RawAmount {
+  const t = token.trim()
+  return {
+    magnitude: parseFloat(t.replace(/[^0-9.]/g, '')) || 0,
+    bracketed: /^\(.*\)$/.test(t),
+    minus: /^-/.test(t),
   }
 }
 
-/** Plain money value with no charge/credit convention applied. */
+/**
+ * QuickBooks brackets its debits — "($7.50)" is a charge and a bare
+ * "$1,040.74" in the same table is a credit. Plenty of processors use the
+ * opposite, plain-is-a-charge accounting convention. Guessing wrong flips the
+ * sign of every fee on the statement.
+ */
+export type FeeSignConvention = 'brackets-debit' | 'brackets-credit'
+
+/** Returns positive-is-charged under the given convention. */
+export function signAmount(raw: RawAmount, convention: FeeSignConvention): number {
+  if (raw.minus) return -raw.magnitude
+  if (raw.bracketed) {
+    return convention === 'brackets-debit' ? raw.magnitude : -raw.magnitude
+  }
+  return convention === 'brackets-debit' ? -raw.magnitude : raw.magnitude
+}
+
+/**
+ * Picks the convention the document actually uses.
+ *
+ * When the statement prints its own fee total, the right convention is the one
+ * that reproduces it. Otherwise fall back on the fact that a month of
+ * processing is a net charge, so the convention yielding the larger total is
+ * the one where charges are charges.
+ */
+export function resolveConvention(
+  raws: RawAmount[],
+  statedTotalFees?: number,
+): FeeSignConvention {
+  const total = (c: FeeSignConvention) =>
+    raws.reduce((sum, r) => sum + signAmount(r, c), 0)
+  const debit = total('brackets-debit')
+  const credit = total('brackets-credit')
+
+  if (statedTotalFees !== undefined) {
+    return Math.abs(debit - statedTotalFees) <= Math.abs(credit - statedTotalFees)
+      ? 'brackets-debit'
+      : 'brackets-credit'
+  }
+  return debit >= credit ? 'brackets-debit' : 'brackets-credit'
+}
+
+/** A money value with no charge/credit convention applied — volumes, bases. */
 export function plainMoney(token: string): number {
   return parseFloat(token.replace(/[^0-9.]/g, '')) || 0
 }

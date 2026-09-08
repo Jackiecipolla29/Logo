@@ -10,8 +10,9 @@ import type {
 
 /** Deposit / fee labels that are bank-rail money movement, not card processing. */
 const NON_CARD_PATTERNS: Array<{ re: RegExp; brand: Brand; what: string }> = [
-  { re: /\be-?check\b/i, brand: 'check', what: 'eCheck' },
-  { re: /\bcheck(s)?\b/i, brand: 'check', what: 'check' },
+  { re: /\be-?checks?\b(?!\s*cards?\b)/i, brand: 'check', what: 'eCheck' },
+  // "Check Card" is signature debit — a card product, not a bank-rail check.
+  { re: /\bchecks?\b(?!\s*cards?\b)/i, brand: 'check', what: 'check' },
   { re: /\bach\b/i, brand: 'ach', what: 'ACH' },
   { re: /\beft\b/i, brand: 'ach', what: 'EFT' },
   { re: /\bbank\s+(transfer|debit|account|payment)\b/i, brand: 'ach', what: 'bank transfer' },
@@ -41,7 +42,10 @@ const ACCOUNT_FEE_PATTERNS: RegExp[] = [
 /** One-off credits and true-ups that will not repeat next month. */
 const ONE_TIME_PATTERNS: RegExp[] = [
   /adjustment/i,
-  /\bcredit\b/i,
+  // Only a trailing "credit" — "Visa Credit Interchange Fee" is a card
+  // product, not a credit memo.
+  /\bcredits?\s*$/i,
+  /\b(goodwill|courtesy|billing)\s+credit/i,
   /chargeback/i,
   /refund/i,
   /reversal/i,
@@ -95,29 +99,48 @@ export function classifyFee(
   }
 
   const nonCard = volumes.filter((v) => !v.isCard)
+
+  // A base amount matching a non-card deposit row is decisive: the fee is
+  // literally charged on that volume.
   for (const v of nonCard) {
-    const countMatches = count !== null && count === v.count
-    const amountMatches =
-      baseAmount !== null && Math.abs(baseAmount - v.amount) < CENTS
-    if (amountMatches && (countMatches || count === null)) {
+    if (
+      baseAmount !== null &&
+      Math.abs(baseAmount - v.amount) < CENTS &&
+      (count === null || count === v.count)
+    ) {
       return {
         category: 'noncard',
         reason: `Base amount matches the ${v.label} deposit line exactly — this fee is charged on ${v.label.toLowerCase()} volume, not cards.`,
       }
     }
-    if (countMatches && baseAmount === null && v.count > 0) {
-      return {
-        category: 'noncard',
-        reason: `Item count matches the ${v.label} deposit line — assessed on ${v.label.toLowerCase()} transactions.`,
-      }
-    }
   }
 
+  // Account-level fees are settled before the weaker count-only match below,
+  // so a "Monthly Service Fee" with a count of 1 is not mistaken for an ACH
+  // fee just because some non-card deposit row also has a count of 1.
   for (const re of ACCOUNT_FEE_PATTERNS) {
     if (re.test(label)) {
       return {
         category: 'account',
         reason: 'Account-level fee — charged monthly regardless of card volume.',
+      }
+    }
+  }
+
+  // Matching on count alone is circumstantial, so it only applies when the
+  // count is not also shared with a card deposit row and is not simply 1.
+  const cardCounts = new Set(volumes.filter((v) => v.isCard).map((v) => v.count))
+  for (const v of nonCard) {
+    if (
+      count !== null &&
+      count === v.count &&
+      count > 1 &&
+      baseAmount === null &&
+      !cardCounts.has(count)
+    ) {
+      return {
+        category: 'noncard',
+        reason: `Item count matches the ${v.label} deposit line — assessed on ${v.label.toLowerCase()} transactions.`,
       }
     }
   }

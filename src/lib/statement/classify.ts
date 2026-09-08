@@ -1,9 +1,11 @@
 import type {
   Brand,
+  CostBucket,
   FeeCategory,
   FeeLine,
   FeeOverrides,
   ParsedStatement,
+  PricingModel,
   StatementTotals,
   VolumeLine,
 } from './types'
@@ -37,6 +39,86 @@ const ACCOUNT_FEE_PATTERNS: RegExp[] = [
   /gateway\s+(fee|monthly)/i,
   /account\s+(fee|maintenance)/i,
   /service\s+fee$/i,
+]
+
+/**
+ * Deductions that appear on a statement but are not the cost of accepting a
+ * card: money moving back to a cardholder, held in reserve, or repaying a
+ * facility. Counting any of these as a processing fee would inflate the
+ * merchant's current cost and manufacture savings that do not exist.
+ */
+const NOT_A_PROCESSING_COST: RegExp[] = [
+  /\brefunds?\b/i,
+  /\breturns?\b/i,
+  /\bchargebacks?\b/i,
+  /\bdisputes?\b/i,
+  /\bretrieval\b/i,
+  /\breserves?\b/i,
+  /\bholdback\b/i,
+  /\b(merchant\s*)?cash\s*advance\b/i,
+  /\bMCA\b/,
+  /\bloan\b|\brepayment\b|\badvance\s*(payment|deduction)\b/i,
+  /\bsales\s*tax\b|\bIRS\s*withholding\b|\bbackup\s*withholding\b/i,
+  /\blevy\b|\bgarnish/i,
+]
+
+/** Interchange proper — what the issuing bank is paid. */
+const INTERCHANGE_PATTERNS: RegExp[] = [
+  /\binterchange\b/i,
+  /\bIC\b(?!\+)/,
+  /\bpass[\s-]?through\b/i,
+]
+
+/** Card-brand costs that ride alongside interchange, also pass-through. */
+const NETWORK_PATTERNS: RegExp[] = [
+  /\bdues\s*(&|and)?\s*assessments?\b/i,
+  /\bassessments?\b/i,
+  /\bNABU\b/i,
+  /\bAANF\b/i,
+  /\bAPF\b/i,
+  /\bnetwork\s*(access|fee|acquirer)\b/i,
+  /\bbrand\s*(usage|fee)\b/i,
+  /\bcross\s*border\b/i,
+  /\bacquirer\s*(processing|brand)\s*fee\b/i,
+  /\blicense\s*(volume\s*)?fee\b/i,
+  /\bmisuse\b|\bintegrity\s*fee\b/i,
+]
+
+/** The processor's percentage markup over cost. */
+const MARKUP_PATTERNS: RegExp[] = [
+  /\bbasis\s*points?\b/i,
+  /\bdiscount\s*(rate|fee)?\b/i,
+  /\bmarkup\b/i,
+  /\bqualified\s*(fee|rate)\b/i,
+  /\bnon[\s-]*qualified\b/i,
+  /\bmid[\s-]*qualified\b/i,
+  /\bsurcharge\s*(rate|fee)\b/i,
+  /\bbill\s*back\b/i,
+]
+
+/** The processor's per-transaction markup. */
+const TRANSACTION_PATTERNS: RegExp[] = [
+  /\bper\s*item\b/i,
+  /\btransaction\s*fee\b/i,
+  /\bauth(orization)?\s*fee\b/i,
+  /\bbatch\s*(fee|header)\b/i,
+  /\bcapture\s*fee\b/i,
+  /\bdecline(d)?\s*(auth)?\s*fee\b/i,
+  /\bvoice\s*auth\b/i,
+]
+
+/** Recurring processor charges that do not scale with volume. */
+const MONTHLY_PATTERNS: RegExp[] = [
+  /\bmonthly\b/i,
+  /\bstatement\s*fee\b/i,
+  /\bservice\s*fee\b/i,
+  /\bPCI\b/i,
+  /\bgateway\b/i,
+  /\bminimum\b/i,
+  /\bmembership\b|\bannual\b/i,
+  /\bregulatory\b|\bcompliance\b/i,
+  /\bequipment\b|\bterminal\b|\blease\b/i,
+  /\bIRS\s*regulatory\s*product\b/i,
 ]
 
 /** One-off credits and true-ups that will not repeat next month. */
@@ -151,6 +233,105 @@ export function classifyFee(
   }
 }
 
+/**
+ * Sorts a fee into the interchange / network / markup breakdown.
+ *
+ * Order is deliberate: things that are not processing costs leave first, then
+ * pass-through card costs, then the processor's own pricing. A fee already
+ * known to be ACH or check keeps that answer.
+ */
+export function classifyBucket(
+  label: string,
+  category: FeeCategory,
+): { bucket: CostBucket; reason: string } {
+  if (category === 'noncard') {
+    return { bucket: 'noncard', reason: 'ACH or check fee — outside a card quote.' }
+  }
+  if (NOT_A_PROCESSING_COST.some((re) => re.test(label))) {
+    return {
+      bucket: 'excluded',
+      reason:
+        'Not a card processing cost — excluded so it cannot inflate the current cost.',
+    }
+  }
+  if (INTERCHANGE_PATTERNS.some((re) => re.test(label))) {
+    return {
+      bucket: 'interchange',
+      reason: 'Interchange — set by the card brands and identical for every processor.',
+    }
+  }
+  if (NETWORK_PATTERNS.some((re) => re.test(label))) {
+    return {
+      bucket: 'network',
+      reason: 'Card brand / network fee — pass-through, the same on any processor.',
+    }
+  }
+  if (MARKUP_PATTERNS.some((re) => re.test(label))) {
+    return { bucket: 'markup', reason: "The processor's markup over cost." }
+  }
+  if (TRANSACTION_PATTERNS.some((re) => re.test(label))) {
+    return { bucket: 'transaction', reason: "The processor's per-transaction charge." }
+  }
+  if (MONTHLY_PATTERNS.some((re) => re.test(label))) {
+    return { bucket: 'monthly', reason: 'Recurring processor fee.' }
+  }
+  return { bucket: 'other-processing', reason: 'Processor fee.' }
+}
+
+/**
+ * Works out how the current processor prices the account.
+ *
+ * Itemised interchange alongside a separate markup is interchange-plus; a
+ * qualified / mid / non-qualified split is tiered; a single blended percentage
+ * with nothing else is flat rate.
+ */
+export function detectPricingModel(
+  fees: FeeLine[],
+  interchangeDisclosed: boolean,
+): { model: PricingModel; reason: string } {
+  const labels = fees.map((f) => f.label).join(' | ')
+
+  if (/\bdual\s*pric|cash\s*discount/i.test(labels)) {
+    return { model: 'dual-pricing', reason: 'The statement names a dual pricing or cash discount program.' }
+  }
+  if (/\benhanced\s*bill\s*back\b/i.test(labels)) {
+    return { model: 'enhanced-billback', reason: 'The statement names enhanced billback.' }
+  }
+  if (/\bbill\s*back\b/i.test(labels)) {
+    return { model: 'billback', reason: 'The statement names billback pricing.' }
+  }
+
+  const tiered =
+    /\bnon[\s-]*qualified\b/i.test(labels) ||
+    /\bmid[\s-]*qualified\b/i.test(labels)
+  if (tiered) {
+    return {
+      model: 'tiered',
+      reason:
+        'Fees are split into qualified and non-qualified tiers, which is tiered pricing rather than pass-through.',
+    }
+  }
+
+  if (interchangeDisclosed) {
+    return {
+      model: 'interchange-plus',
+      reason:
+        'Interchange is itemised by card program with the markup billed separately.',
+    }
+  }
+
+  const hasBlendedRate = fees.some((f) => f.bucket === 'markup')
+  if (hasBlendedRate) {
+    return {
+      model: 'flat-rate',
+      reason:
+        'A single blended rate is charged with no interchange detail disclosed.',
+    }
+  }
+
+  return { model: 'unknown', reason: 'Not enough detail on the statement to tell.' }
+}
+
 export function isOneTime(label: string): boolean {
   return ONE_TIME_PATTERNS.some((re) => re.test(label))
 }
@@ -188,12 +369,29 @@ export function summarize(
   let recurringCardOnly = 0
   let recurringAccount = 0
 
+  const buckets: Record<string, number> = {
+    interchange: 0,
+    network: 0,
+    markup: 0,
+    transaction: 0,
+    monthly: 0,
+    'other-processing': 0,
+    excluded: 0,
+  }
+
   for (const line of statement.fees) {
     const category = categoryOf(line)
     if (category === 'noncard') {
       nonCardFees += line.amount
       continue
     }
+    if (line.bucket === 'excluded') {
+      // A refund or chargeback is money moving, not a fee for accepting a
+      // card. Leaving it in would invent savings.
+      buckets.excluded += line.amount
+      continue
+    }
+    if (line.bucket in buckets) buckets[line.bucket] += line.amount
     if (category === 'account') {
       accountFees += line.amount
       if (line.oneTime) oneTimeAdjustments += line.amount
@@ -207,6 +405,24 @@ export function summarize(
 
   const cardFees = cardOnlyFees + accountFees
   const recurringCardFees = recurringCardOnly + recurringAccount
+
+  // Interchange usually lives in its own itemised section rather than as a fee
+  // line, so the ledger is the authority when the statement disclosed it.
+  const ledgerInterchange = (statement.interchangeRows ?? []).reduce(
+    (sum, r) => sum + (r.interchangeCost ?? 0),
+    0,
+  )
+  const interchange =
+    buckets.interchange > 0 ? buckets.interchange : ledgerInterchange
+  const cardCost = interchange + buckets.network
+  const processorCost =
+    buckets.markup +
+    buckets.transaction +
+    buckets.monthly +
+    buckets['other-processing']
+  // Only trust the split when the statement actually itemised interchange —
+  // otherwise a quote against markup alone would be built on a guess.
+  const costSplitAvailable = interchange > 0
   const grossVolume = cardVolume + nonCardVolume
   const totalFees = cardFees + nonCardFees
 
@@ -226,5 +442,15 @@ export function summarize(
     recurringCardRate: cardVolume ? (recurringCardFees / cardVolume) * 100 : 0,
     blendedEffectiveRate: grossVolume ? (totalFees / grossVolume) * 100 : 0,
     hasNonCard: nonCardVolume > 0 || nonCardFees !== 0,
+    interchange,
+    networkFees: buckets.network,
+    cardCost,
+    processorMarkup: buckets.markup,
+    transactionMarkup: buckets.transaction,
+    monthlyFees: buckets.monthly,
+    otherProcessing: buckets['other-processing'],
+    processorCost,
+    excludedFromCost: buckets.excluded,
+    costSplitAvailable,
   }
 }

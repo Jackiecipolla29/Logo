@@ -1,4 +1,11 @@
-import { classifyFee, detectBrand, isOneTime } from '../classify'
+import {
+  classifyBucket,
+  classifyFee,
+  detectBrand,
+  detectPricingModel,
+  isOneTime,
+} from '../classify'
+import { parseInterchangeRows } from '../interchangeRows'
 import type { FeeLine, ParsedStatement, VolumeLine } from '../types'
 import {
   MONEY,
@@ -38,7 +45,7 @@ const BRAND_LABEL_RE =
  * leaves the effective rate overstated.
  */
 const FEE_LABEL_RE =
-  /\b(fee|discount|assessment|surcharge|charge|dues|interchange|markup|pci|monthly|statement|auth|batch|credit|adjustment|chargeback|refund|reversal|rebate)\b/i
+  /\b(fee|discount|assessment|surcharge|charge|dues|interchange|markup|pci|monthly|statement|auth|batch|credit|adjustment|chargeback|refunds?|reversal|rebate)\b/i
 
 /**
  * What disqualifies a line from being read as *volume*. Deliberately excludes
@@ -63,6 +70,9 @@ export function parse(text: string): ParsedStatement {
   const lines = normalizeLines(text)
   const warnings: string[] = []
   const rawAmounts: RawAmount[] = []
+  // Interchange detail is read first so its rows cannot be picked up a second
+  // time as deposits or fees.
+  const interchange = parseInterchangeRows(text)
   const volumes: VolumeLine[] = []
   const fees: FeeLine[] = []
 
@@ -71,6 +81,8 @@ export function parse(text: string): ParsedStatement {
   let statedTxns: number | undefined
 
   for (const line of lines) {
+    if (interchange.consumed.has(line)) continue
+
     if (statedGrossVolume === undefined) {
       const m = TOTAL_VOLUME_RE.exec(line)
       if (m) statedGrossVolume = plainMoney(m[2])
@@ -107,7 +119,15 @@ export function parse(text: string): ParsedStatement {
     }
 
     if (FEE_LABEL_RE.test(line)) {
-      const m = new RegExp(String.raw`^(.+?)(?:\s+(\d[\d,]*))?\s+(${MONEY})$`).exec(line)
+      // "Discount Rate  1712  $219,373.59  $875.00" — count, the volume it was
+      // charged on, then the fee. Try that shape before the simpler one so the
+      // base amount does not end up glued onto the label.
+      const withBase = new RegExp(
+        String.raw`^(.+?)\s+(\d[\d,]*)\s+(${MONEY})\s+(${MONEY})$`,
+      ).exec(line)
+      const m = withBase
+        ? [withBase[0], withBase[1], withBase[2], withBase[4]]
+        : new RegExp(String.raw`^(.+?)(?:\s+(\d[\d,]*))?\s+(${MONEY})$`).exec(line)
       if (m) {
         const label = m[1].trim()
         if (SUMMARY_ROW_RE.test(label)) continue
@@ -116,9 +136,10 @@ export function parse(text: string): ParsedStatement {
           id: slug('fee', fees.length),
           label,
           count: m[2] ? parseInt(m[2].replace(/,/g, ''), 10) : null,
-          baseAmount: null,
+          baseAmount: withBase ? plainMoney(withBase[3]) : null,
           amount: 0,
           category: 'card',
+          bucket: 'other-processing',
           reason: '',
           oneTime: isOneTime(label),
         })
@@ -158,7 +179,14 @@ export function parse(text: string): ParsedStatement {
     )
     fee.category = category
     fee.reason = reason
+    const { bucket, reason: bucketReason } = classifyBucket(fee.label, category)
+    fee.bucket = bucket
+    if (bucket === 'excluded' || bucket === 'interchange' || bucket === 'network') {
+      fee.reason = bucketReason
+    }
   }
+
+  const pricing = detectPricingModel(fees, interchange.disclosed)
 
   // When we found a stated total but no itemised fees, keep the total so the
   // quote still has something to work with.
@@ -170,6 +198,7 @@ export function parse(text: string): ParsedStatement {
       baseAmount: null,
       amount: statedTotalFees,
       category: 'card',
+      bucket: 'other-processing',
       reason: 'Statement total — no fee detail could be read, so nothing was excluded.',
       oneTime: false,
     })
@@ -212,5 +241,9 @@ export function parse(text: string): ParsedStatement {
     statedGrossVolume,
     statedTotalFees,
     warnings,
+    interchangeRows: interchange.rows,
+    interchangeDisclosed: interchange.disclosed,
+    pricingModel: pricing.model,
+    pricingModelReason: pricing.reason,
   }
 }

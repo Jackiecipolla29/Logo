@@ -90,6 +90,28 @@ describe('QuickBooks Payments statement', () => {
   })
 })
 
+describe('QuickBooks statement — no interchange detail', () => {
+  const parsed = parseQuickBooks(fixture)
+
+  it('says interchange was not provided rather than inventing rows', () => {
+    expect(parsed.interchangeDisclosed).toBe(false)
+    expect(parsed.interchangeRows).toEqual([])
+    expect(summarize(parsed).costSplitAvailable).toBe(false)
+  })
+
+  it('reads the qualified / non-qualified split as tiered pricing', () => {
+    expect(parsed.pricingModel).toBe('tiered')
+  })
+
+  it('buckets the fees it can', () => {
+    const bucketOf = (re: RegExp) =>
+      parsed.fees.find((f) => re.test(f.label))?.bucket
+    expect(bucketOf(/Non-Qualified/)).toBe('markup')
+    expect(bucketOf(/Monthly Service/)).toBe('monthly')
+    expect(bucketOf(/Card Transaction Fee/)).toBe('transaction')
+  })
+})
+
 describe('QuickBooks statement, as pdf.js extracts it', () => {
   const parsed = parseQuickBooks(pdfjsFixture)
   const totals = summarize(parsed)

@@ -42,6 +42,15 @@ import {
   type StatementTotals,
 } from '../lib/statement'
 import {
+  buildLedger,
+  type InterchangeLedger,
+} from '../lib/statement/interchangeRows'
+import {
+  CARD_BRAND_LABELS,
+  CARD_TYPE_GROUP_LABELS,
+  PROCESSING_METHOD_LABELS,
+} from '../lib/interchange'
+import {
   clearDraft,
   loadDraft,
   loadRep,
@@ -90,6 +99,8 @@ interface ProposalContextValue {
   analysisError: string | null
   parsedStatement: ParsedStatement | null
   statementTotals: StatementTotals | null
+  /** Every interchange line the statement disclosed, rolled up for display. */
+  interchangeLedger: InterchangeLedger | null
   feeOverrides: FeeOverrides
   setFeeCategory: (feeId: string, category: FeeCategory) => void
   /** True once parsed card-only figures are driving the quote. */
@@ -231,6 +242,22 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     [parsedStatement, feeOverrides],
   )
 
+  const interchangeLedger = useMemo(
+    () =>
+      parsedStatement
+        ? buildLedger(
+            parsedStatement.interchangeRows ?? [],
+            parsedStatement.interchangeDisclosed ?? false,
+            {
+              brand: CARD_BRAND_LABELS,
+              type: CARD_TYPE_GROUP_LABELS,
+              method: PROCESSING_METHOD_LABELS,
+            },
+          )
+        : null,
+    [parsedStatement],
+  )
+
   /**
    * Pushes the card-only figures from a parsed statement into the quote.
    * Called as soon as a statement is read, and again whenever the rep
@@ -243,6 +270,9 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
         volume: totals.cardVolume.toFixed(2),
         fees: totals.cardFees.toFixed(2),
         txns: String(totals.cardTxns),
+        // Only when the statement itemised interchange. Otherwise the quote
+        // falls back to the house cost basis and says it is an estimate.
+        cardCost: totals.costSplitAvailable ? totals.cardCost.toFixed(2) : '',
       })
       if (parsed.merchantName) {
         setContact((prev) =>
@@ -480,6 +510,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     analysisError,
     parsedStatement,
     statementTotals,
+    interchangeLedger,
     feeOverrides,
     setFeeCategory,
     analysisApplied,

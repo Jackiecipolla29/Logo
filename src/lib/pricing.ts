@@ -13,6 +13,13 @@ export interface StatementInput {
   fees: string
   /** Card transaction count for the month. */
   txns: string
+  /**
+   * Interchange and network fees the merchant paid, when the statement
+   * itemised them. These are pass-through: they do not change when the
+   * processor changes, so they are held constant on both sides of the
+   * comparison rather than counted as savings.
+   */
+  cardCost?: string
 }
 
 export interface OfferInput {
@@ -48,6 +55,24 @@ export interface ProposalTotals {
   belowCost: boolean
   /** True once the rep has entered enough to quote. */
   hasOffer: boolean
+
+  /**
+   * Pass-through card cost held constant on both sides. Taken from the
+   * statement when it disclosed interchange, otherwise estimated.
+   */
+  cardCost: number
+  /** True when cardCost came from the statement rather than an estimate. */
+  cardCostStated: boolean
+  /** What the current processor charges on top of card cost. */
+  currentProcessorCost: number
+  /** What USCS would charge on top of the same card cost. */
+  uscsProcessorCost: number
+  /** The real saving: the difference in processor cost, nothing else. */
+  processorSavings: number
+  /** Current processor cost as a percentage of volume. */
+  currentMarkupPct: number
+  /** USCS processor cost as a percentage of volume. */
+  uscsMarkupPct: number
 }
 
 /**
@@ -68,25 +93,46 @@ export function calcProposal(
   const currentCost = signedNum(statement.fees)
   const txns = num(statement.txns)
 
-  const cost = hardCost(basis, volume, txns)
+  // Interchange and network fees are set by the card brands. They are the same
+  // whoever processes the account, so they are held constant on both sides —
+  // presenting them as a USCS saving would be claiming we control Visa's
+  // pricing. When the statement itemised them we use its figures; otherwise we
+  // fall back to the house cost basis and say so.
+  const statedCardCost = statement.cardCost ? num(statement.cardCost) : 0
+  const cardCostStated = statedCardCost > 0
+  const cardCost = cardCostStated ? statedCardCost : hardCost(basis, volume, txns)
+
   const monthly = num(offer.monthly)
   const equipment = num(offer.equipment)
 
+  // What the current processor keeps: everything the merchant paid that was
+  // not pass-through.
+  const currentProcessorCost = Math.max(0, currentCost - cardCost)
+
+  let uscsProcessorCost: number
   let uscsCost: number
   let revenue: number
 
   if (offer.type === 'dual') {
+    // Dual pricing moves processing cost to the cardholder; the merchant is
+    // left with the monthly and equipment fees.
+    uscsProcessorCost = monthly + equipment
     uscsCost = monthly + equipment
-    // The cardholder-paid spread is what funds processing under dual pricing.
     revenue = volume * (num(offer.dualPct) / 100) + monthly + equipment
   } else {
     const markupRevenue =
       volume * (num(offer.markup) / 100) + txns * num(offer.item)
-    uscsCost = cost + markupRevenue + monthly + equipment
+    uscsProcessorCost = markupRevenue + monthly + equipment
+    uscsCost = cardCost + uscsProcessorCost
     revenue = markupRevenue + monthly + equipment
   }
 
-  const margin = revenue - basis.platformMonthlyCost - (offer.type === 'dual' ? cost : 0)
+  const margin =
+    revenue - basis.platformMonthlyCost - (offer.type === 'dual' ? cardCost : 0)
+
+  // Under interchange-plus the whole saving is the difference in processor
+  // cost, because card cost is identical on both sides.
+  const processorSavings = Math.max(0, currentProcessorCost - uscsProcessorCost)
   const savings = Math.max(0, currentCost - uscsCost)
 
   const hasOffer =
@@ -108,11 +154,18 @@ export function calcProposal(
     fiveYearSavings: savings * 60,
     dualPctOverCap:
       offer.type === 'dual' && num(offer.dualPct) > DUAL_PRICING_CAP + 0.0001,
-    hardCost: cost,
+    hardCost: cardCost,
     margin,
     marginPct: volume ? (margin / volume) * 100 : 0,
     belowCost: hasOffer && volume > 0 && margin <= 0,
     hasOffer,
+    cardCost,
+    cardCostStated,
+    currentProcessorCost,
+    uscsProcessorCost,
+    processorSavings,
+    currentMarkupPct: volume ? (currentProcessorCost / volume) * 100 : 0,
+    uscsMarkupPct: volume ? (uscsProcessorCost / volume) * 100 : 0,
   }
 }
 

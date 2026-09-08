@@ -1,4 +1,11 @@
-import { classifyFee, detectBrand, isOneTime } from '../classify'
+import {
+  classifyBucket,
+  classifyFee,
+  detectBrand,
+  detectPricingModel,
+  isOneTime,
+} from '../classify'
+import { parseInterchangeRows } from '../interchangeRows'
 import type { FeeLine, ParsedStatement, VolumeLine } from '../types'
 import {
   MONEY,
@@ -46,6 +53,9 @@ export function parse(text: string): ParsedStatement {
   const warnings: string[] = []
   // Signs are resolved once the whole fee table is in hand — see below.
   const rawAmounts: RawAmount[] = []
+  // Interchange detail is read first so its rows cannot be picked up a second
+  // time as deposits or fees.
+  const interchange = parseInterchangeRows(text)
   const volumes: VolumeLine[] = []
   const fees: FeeLine[] = []
 
@@ -60,6 +70,7 @@ export function parse(text: string): ParsedStatement {
   let section: 'none' | 'activity' | 'fees' | 'deposits' = 'none'
 
   lines.forEach((line, i) => {
+    if (interchange.consumed.has(line)) return
     if (/^Activity Summary/i.test(line)) return void (section = 'activity')
     if (/^Fee Summary/i.test(line)) return void (section = 'fees')
     if (/^Deposit Summary/i.test(line)) return void (section = 'deposits')
@@ -137,6 +148,7 @@ export function parse(text: string): ParsedStatement {
           baseAmount,
           amount: 0,
           category: 'card',
+          bucket: 'other-processing',
           reason: '',
           oneTime: isOneTime(label),
         })
@@ -161,7 +173,14 @@ export function parse(text: string): ParsedStatement {
     )
     fee.category = category
     fee.reason = reason
+    const { bucket, reason: bucketReason } = classifyBucket(fee.label, category)
+    fee.bucket = bucket
+    if (bucket === 'excluded' || bucket === 'interchange' || bucket === 'network') {
+      fee.reason = bucketReason
+    }
   }
+
+  const pricing = detectPricingModel(fees, interchange.disclosed)
 
   warnings.push(
     ...reconcile(
@@ -191,5 +210,9 @@ export function parse(text: string): ParsedStatement {
     statedGrossVolume,
     statedTotalFees,
     warnings,
+    interchangeRows: interchange.rows,
+    interchangeDisclosed: interchange.disclosed,
+    pricingModel: pricing.model,
+    pricingModelReason: pricing.reason,
   }
 }

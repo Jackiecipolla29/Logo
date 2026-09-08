@@ -24,10 +24,12 @@ import {
   persistCostBasis,
   type CostBasis,
 } from '../lib/costBasis'
-import { num } from '../lib/format'
+import { num, signedNum } from '../lib/format'
 import {
   calcWorksheet,
   createWorksheetState,
+  seedWorksheet,
+  type WorksheetSeed,
   type WorksheetSide,
   type WorksheetState,
   type WorksheetTotals,
@@ -150,6 +152,12 @@ interface ProposalContextValue {
   ) => void
   worksheetTotals: WorksheetTotals
   seedWorksheetFromProposal: () => void
+  /** True once the agent has typed in the worksheet. */
+  worksheetEdited: boolean
+  /** True when the per-brand split is a typical mix, not this merchant's. */
+  worksheetMixAssumed: boolean
+  /** True when the pass-through rows are an estimate, not statement figures. */
+  worksheetCardCostEstimated: boolean
 
   savedProposals: SavedProposal[]
   saveDraft: () => SavedProposal
@@ -199,6 +207,15 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
   const [worksheet, setWorksheet] = useState<WorksheetState>(
     () => draft?.worksheet ?? createWorksheetState(),
   )
+  /**
+   * True once the agent has typed in the worksheet. Until then it tracks the
+   * statement and the offer automatically — a worksheet that silently stops
+   * matching the quote is worse than no worksheet — and after that it is
+   * theirs, and only the re-seed button overwrites it.
+   */
+  const [worksheetEdited, setWorksheetEdited] = useState(
+    draft?.worksheetEdited ?? false,
+  )
   const [savedProposals, setSavedProposals] =
     useState<SavedProposal[]>(loadSavedProposals)
 
@@ -210,10 +227,19 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
       statement,
       offer,
       worksheet,
+      worksheetEdited,
       parsedStatement,
       feeOverrides,
     })
-  }, [contact, statement, offer, worksheet, parsedStatement, feeOverrides])
+  }, [
+    contact,
+    statement,
+    offer,
+    worksheet,
+    worksheetEdited,
+    parsedStatement,
+    feeOverrides,
+  ])
 
   const setRepField = useCallback(
     (field: keyof RepDetails, value: string) =>
@@ -314,33 +340,6 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
             : { ...prev, companyName: parsed.merchantName! },
         )
       }
-      const cards = parsed.volumes.filter((v) => v.isCard)
-      if (cards.length) {
-        const pick = (brand: string) =>
-          cards
-            .filter((v) => v.brand === brand)
-            .reduce((sum, v) => sum + v.amount, 0)
-        const other = cards
-          .filter((v) => v.brand === 'other')
-          .reduce((sum, v) => sum + v.amount, 0)
-        setWorksheet((prev) => ({
-          ...prev,
-          volumes: {
-            // Unbranded card volume rides with Visa, the dominant brand.
-            visa: (pick('visa') + other).toFixed(2),
-            mc: pick('mastercard').toFixed(2),
-            disc: pick('discover').toFixed(2),
-            amex: pick('amex').toFixed(2),
-          },
-          rows: {
-            ...prev.rows,
-            item: {
-              cur: { ...prev.rows.item.cur, qty: String(totals.cardTxns) },
-              pro: { ...prev.rows.item.pro, qty: String(totals.cardTxns) },
-            },
-          },
-        }))
-      }
       setAnalysisApplied(true)
     },
     [],
@@ -395,11 +394,13 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
   )
 
   const setWorksheetVolume = useCallback(
-    (field: keyof WorksheetVolumes, value: string) =>
+    (field: keyof WorksheetVolumes, value: string) => {
+      setWorksheetEdited(true)
       setWorksheet((prev) => ({
         ...prev,
         volumes: { ...prev.volumes, [field]: value },
-      })),
+      }))
+    },
     [],
   )
 
@@ -409,7 +410,8 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
       side: WorksheetSide,
       field: 'fee' | 'qty' | 'rate',
       value: string,
-    ) =>
+    ) => {
+      setWorksheetEdited(true)
       setWorksheet((prev) => ({
         ...prev,
         rows: {
@@ -419,35 +421,124 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
             [side]: { ...prev.rows[rowId][side], [field]: value },
           },
         },
-      })),
+      }))
+    },
     [],
   )
 
-  const seedWorksheetFromProposal = useCallback(() => {
+  const totals = useMemo(
+    () => calcProposal(statement, offer, costBasis),
+    [statement, offer, costBasis],
+  )
+
+  /**
+   * The per-brand split the worksheet prices on.
+   *
+   * The statement's own deposit rows come first, then the interchange ledger,
+   * and only if neither is there does it fall back to a typical mix — which is
+   * flagged as an assumption rather than passed off as this merchant's.
+   */
+  const cardVolumes = useMemo(() => {
+    const rows = parsedStatement?.volumes.filter((v) => v.isCard) ?? []
+    const sum = (brand: string) =>
+      rows
+        .filter((v) => v.brand === brand)
+        .reduce((acc, v) => acc + v.amount, 0)
+    if (rows.length) {
+      // Unbranded card volume rides with Visa, the dominant brand.
+      const unbranded = sum('other')
+      return {
+        volumes: {
+          visa: (sum('visa') + unbranded).toFixed(2),
+          mc: sum('mastercard').toFixed(2),
+          disc: sum('discover').toFixed(2),
+          amex: sum('amex').toFixed(2),
+        },
+        assumed: false,
+      }
+    }
+    const byBrand = interchangeLedger?.byBrand ?? []
+    if (byBrand.length) {
+      const pick = (brand: string) =>
+        byBrand.find((b) => b.brand === brand)?.volume ?? 0
+      return {
+        volumes: {
+          visa: pick('visa').toFixed(2),
+          mc: pick('mastercard').toFixed(2),
+          disc: pick('discover').toFixed(2),
+          amex: pick('amex').toFixed(2),
+        },
+        assumed: false,
+      }
+    }
     const volume = num(statement.volume)
-    const txns = Math.round(num(statement.txns))
-    setWorksheet((prev) => ({
-      ...prev,
+    return {
       volumes: {
         visa: (volume * CARD_MIX.visa).toFixed(2),
         mc: (volume * CARD_MIX.mc).toFixed(2),
         disc: (volume * CARD_MIX.disc).toFixed(2),
         amex: (volume * CARD_MIX.amex).toFixed(2),
       },
-      rows: {
-        ...prev.rows,
-        item: {
-          cur: { ...prev.rows.item.cur, qty: String(txns) },
-          pro: { ...prev.rows.item.pro, qty: String(txns) },
-        },
-      },
-    }))
-  }, [statement.volume, statement.txns])
+      assumed: volume > 0,
+    }
+  }, [parsedStatement, interchangeLedger, statement.volume])
 
-  const totals = useMemo(
-    () => calcProposal(statement, offer, costBasis),
-    [statement, offer, costBasis],
-  )
+  /**
+   * Both sides of the worksheet, priced from the statement and the offer.
+   *
+   * The current side is rebuilt from the statement's cost buckets so its total
+   * equals what the merchant actually paid; the proposed side is the offer as
+   * typed. Interchange and network fees go in identically on both, so the
+   * saving the worksheet shows is processor pricing and nothing else.
+   */
+  const worksheetSeed = useMemo((): WorksheetSeed => {
+    const cardFees = signedNum(statement.fees)
+    // Pass-through goes in identically on both sides. Where the statement
+    // itemised interchange those are its own figures; where it did not, the
+    // estimate from the cost basis stands in and the panel says so.
+    const passInterchange = statementTotals?.costSplitAvailable
+      ? statementTotals.interchange
+      : totals.cardCost
+    const passNetwork = statementTotals?.costSplitAvailable
+      ? statementTotals.networkFees
+      : 0
+
+    const markup = statementTotals?.processorMarkup ?? 0
+    const perItem = statementTotals?.transactionMarkup ?? 0
+    const monthly = statementTotals?.monthlyFees ?? 0
+    // Whatever the named buckets do not account for. Deriving it rather than
+    // reading a bucket is what keeps the current column equal to what the
+    // merchant actually paid, on every pricing model.
+    const other =
+      cardFees - passInterchange - passNetwork - markup - perItem - monthly
+
+    return {
+      volumes: cardVolumes.volumes,
+      transactions: num(statement.txns),
+      interchange: passInterchange,
+      networkFees: passNetwork,
+      currentMarkup: markup,
+      currentPerItem: perItem,
+      currentMonthly: monthly,
+      currentOther: other,
+      offerMarkupPct: num(offer.markup),
+      offerPerItem: num(offer.item),
+      offerMonthly: num(offer.monthly),
+      offerEquipment: num(offer.equipment),
+    }
+  }, [cardVolumes, statement, statementTotals, totals.cardCost, offer])
+
+  // While the agent has not typed in it, the worksheet follows the statement
+  // and the offer. The moment they do, it is theirs.
+  useEffect(() => {
+    if (worksheetEdited) return
+    setWorksheet(seedWorksheet(worksheetSeed))
+  }, [worksheetEdited, worksheetSeed])
+
+  const seedWorksheetFromProposal = useCallback(() => {
+    setWorksheet(seedWorksheet(worksheetSeed))
+    setWorksheetEdited(false)
+  }, [worksheetSeed])
 
   const worksheetTotals = useMemo(() => calcWorksheet(worksheet), [worksheet])
 
@@ -462,6 +553,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
       statement,
       offer,
       worksheet,
+      worksheetEdited,
       parsedStatement,
       feeOverrides,
     }
@@ -478,6 +570,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     statement,
     offer,
     worksheet,
+    worksheetEdited,
     parsedStatement,
     feeOverrides,
     totals.savings,
@@ -493,6 +586,8 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
       setStatement(record.statement)
       setOffer(record.offer)
       setWorksheet(record.worksheet)
+      // A reopened proposal keeps the worksheet exactly as it was saved.
+      setWorksheetEdited(record.worksheetEdited ?? true)
       parseToken.current++
       setStatementFile(null)
       setParsedStatement(record.parsedStatement ?? null)
@@ -529,6 +624,7 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     setStatement(EMPTY_STATEMENT)
     setOffer(EMPTY_OFFER)
     setWorksheet(createWorksheetState())
+    setWorksheetEdited(false)
     setStatementFile(null)
     setParsedStatement(null)
     setFeeOverrides({})
@@ -585,6 +681,9 @@ export function ProposalProvider({ children }: { children: ReactNode }) {
     setWorksheetVolume,
     setWorksheetRowValue,
     worksheetTotals,
+    worksheetEdited,
+    worksheetMixAssumed: cardVolumes.assumed,
+    worksheetCardCostEstimated: !totals.cardCostStated,
     seedWorksheetFromProposal,
     savedProposals,
     saveDraft,

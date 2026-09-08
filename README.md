@@ -83,9 +83,28 @@ the account, and warns before an offer is sent at or below cost. Dual pricing
 bills the merchant only the monthly and equipment fees, with the spread carried
 by the cardholder.
 
-The Detailed Comparison page ignores this estimate and computes both sides
-exactly from the rate-quote worksheet rows (`WORKSHEET_ROWS`), which support
-three row types: a flat fee, a percentage of a volume base, or quantity x rate.
+### The rate worksheet
+
+The **Rate Worksheet** tab prices both sides of the account line by line
+(`WORKSHEET_ROWS`: a flat fee, a percentage of a volume base, or quantity x
+rate). It is not a second opinion — `seedWorksheet` fills it from the parsed
+statement and the offer, and it keeps tracking them until the agent types in it,
+at which point it is theirs and only **Re-seed** overwrites it.
+
+The current column is rebuilt from the statement's own cost buckets rather than
+from a house template, so it comes out at what the merchant actually paid; a
+dollar bucket becomes a rate at the same percentage on bank card and Amex
+volume alike, which reproduces the bucket exactly however the mix is split.
+Interchange and dues go in identically on both sides. Rows the statement did
+not charge stay at zero — a PCI fee quoted here that the merchant is not paying
+would invent a saving.
+
+A panel above the worksheet says whether it still agrees with the proposal, to
+the cent, and names the difference when it does not. It compares against the
+*unclamped* figure, which is how it catches the case the proposal cannot show:
+`calcProposal` floors a negative saving at zero for the merchant copy, so an
+offer that costs the merchant more reads as "$0.00 savings" on the proposal and
+as "this offer costs the merchant $52.59 a month more than they pay today" here.
 
 ## Reading statements
 
@@ -207,6 +226,7 @@ number:
 | `interchange-plus-sample.txt` | A full nine-row interchange ledger, brand and card-mix rollups, and the processor-cost-only savings model |
 | `fiserv-interchange-plus.txt` | Real Fiserv interchange-plus structure: stated rates and per-items, `$`-prefixed amounts, and submitted vs. processed volume |
 | `worldpay-interchange-plus.txt` | Real Worldpay Integrated Payments structure: bare amounts with no currency symbol, no printed rate, and a fee summary that separates processing, interchange and other fees |
+| `worksheet.test.ts` | That the seeded worksheet reproduces the statement's own total and lands on the same monthly saving as the proposal, to the cent |
 
 The last two exist specifically so the interchange reader is held to real
 statement structures and not only to a fixture written to suit it.

@@ -2,28 +2,92 @@ import { Button } from '../../components/Button'
 import { Callout } from '../../components/Callout'
 import { RollingNumber } from '../../components/RollingNumber'
 import { StatTile } from '../../components/StatTile'
-import { percent } from '../../lib/format'
+import { money, percent } from '../../lib/format'
 import { useProposal } from '../../state/ProposalContext'
 import { DetailPanel } from './DetailPanel'
 import { cx } from '../../lib/cx'
 import styles from './ComparisonPage.module.css'
 
 /**
- * The manual rate-quote worksheet. Kept as its own tab for accounts where the
- * rep is pricing line by line rather than off a parsed statement.
+ * Rate rows are stored to four decimal places, so on a six-figure volume the
+ * two calculations can land a cent or so apart. That is rounding, not
+ * disagreement.
+ */
+const ROUNDING = 0.02
+
+/**
+ * The rate-quote worksheet: both sides of the account, line by line.
+ *
+ * It is seeded from the parsed statement and the offer and keeps tracking them
+ * until the agent types in it — at which point it is theirs and only the
+ * re-seed button overwrites it. Either way the panel below says whether it
+ * still agrees with the proposal, because a worksheet quietly showing a
+ * different saving than the page the merchant is quoted from is the one thing
+ * this tab must never do.
  */
 export function Worksheet() {
-  const { worksheetTotals, seedWorksheetFromProposal } = useProposal()
+  const {
+    worksheetTotals,
+    seedWorksheetFromProposal,
+    worksheetEdited,
+    worksheetMixAssumed,
+    worksheetCardCostEstimated,
+    totals,
+    statementTotals,
+  } = useProposal()
+
+  // Compared against the unclamped figure: the proposal floors a negative
+  // saving at zero for the merchant copy, and a worksheet correctly showing
+  // the offer costs more must not be reported as disagreeing with it.
+  const gap = worksheetTotals.monthlySavings - totals.netChange
+  const agrees = Math.abs(gap) < ROUNDING
+  const quoted = totals.hasOffer || statementTotals !== null
+  const costsMore = totals.netChange < -ROUNDING
+  // Every figure in the banner comes off the worksheet itself: quoting the
+  // proposal's rounding of the same sum puts two numbers a cent apart on one
+  // screen, which reads as a bug even when they agree.
 
   return (
     <div>
       <div className={styles.worksheetTop}>
-        <Callout tone="boxed" className={styles.worksheetNote}>
-          A hand-built rate quote, independent of the parsed statement. Use it
-          when the merchant's numbers come off paper rather than a file.
+        <Callout
+          tone={!quoted ? 'boxed' : agrees && !costsMore ? 'boxed' : 'warning'}
+          className={styles.worksheetNote}
+        >
+          {!quoted ? (
+            <>
+              Price the account line by line. Upload a statement or enter the
+              figures on the proposal and both sides fill in from them.
+            </>
+          ) : agrees && costsMore ? (
+            <>
+              This offer costs the merchant{' '}
+              {money(-worksheetTotals.monthlySavings)} a month
+              more than they pay today. The proposal shows no saving rather
+              than a negative one — reprice before you send it.
+            </>
+          ) : agrees ? (
+            <>
+              {worksheetEdited ? 'Hand-priced, and it still agrees' : 'Tracking the proposal'} —
+              both come to {money(worksheetTotals.monthlySavings)} a month.
+              {worksheetCardCostEstimated
+                ? ' Interchange and dues are estimated from the cost basis — this statement did not itemise them.'
+                : null}
+              {worksheetMixAssumed
+                ? ' The per-brand split is a typical mix, not this statement’s — correct it if you have the real numbers.'
+                : null}
+            </>
+          ) : (
+            <>
+              This worksheet shows {money(worksheetTotals.monthlySavings)} a
+              month against {money(totals.savings)} on the proposal — a
+              difference of {money(Math.abs(gap))}. The merchant is quoted from
+              the proposal, so re-seed or fix the rows before you send anything.
+            </>
+          )}
         </Callout>
         <Button variant="small" onClick={seedWorksheetFromProposal}>
-          Use proposal values
+          {worksheetEdited ? 'Re-seed from statement' : 'Re-seed'}
         </Button>
       </div>
 
@@ -93,10 +157,10 @@ export function Worksheet() {
       </div>
 
       <Callout>
-        Proposed rates are valid for 30 days and are subject to change with
-        VI/MC/DS interchange revisions. Volumes entered on the current side
-        carry to the USCS side automatically — pass-through costs are identical
-        for every processor.
+        Interchange and dues go in identically on both sides, so nothing the
+        worksheet shows as a saving comes from a card-brand cost. Proposed rates
+        are valid for 30 days and are subject to change with VI/MC/DS
+        interchange revisions.
       </Callout>
     </div>
   )

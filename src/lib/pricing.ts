@@ -36,7 +36,17 @@ export interface ProposalTotals {
   txns: number
   currentCost: number
   uscsCost: number
+  /**
+   * The saving as quoted, floored at zero — the merchant document never shows
+   * a negative saving.
+   */
   savings: number
+  /**
+   * What the offer actually does to the merchant's monthly cost, unclamped.
+   * Negative means the offer is more expensive than what they pay today, which
+   * the agent has to see even though the merchant copy will not show it.
+   */
+  netChange: number
   currentRate: number
   uscsRate: number
   lowerCostPct: number
@@ -133,7 +143,8 @@ export function calcProposal(
   // Under interchange-plus the whole saving is the difference in processor
   // cost, because card cost is identical on both sides.
   const processorSavings = Math.max(0, currentProcessorCost - uscsProcessorCost)
-  const savings = Math.max(0, currentCost - uscsCost)
+  const netChange = currentCost - uscsCost
+  const savings = Math.max(0, netChange)
 
   const hasOffer =
     offer.type === 'dual'
@@ -146,6 +157,7 @@ export function calcProposal(
     currentCost,
     uscsCost,
     savings,
+    netChange,
     currentRate: volume ? (currentCost / volume) * 100 : 0,
     uscsRate: volume ? (uscsCost / volume) * 100 : 0,
     lowerCostPct: currentCost ? (savings / currentCost) * 100 : 0,

@@ -32,6 +32,12 @@ export interface ProposalSnapshot {
    */
   parsedStatement?: ParsedStatement | null
   feeOverrides?: FeeOverrides
+  /**
+   * Whether the agent has typed in the worksheet. Persisted so a reload does
+   * not either discard their hand-priced rows or freeze a worksheet that was
+   * still tracking the statement.
+   */
+  worksheetEdited?: boolean
 }
 
 export interface SavedProposal extends ProposalSnapshot {
